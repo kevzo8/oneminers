@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import MinerExplorer from "@/components/directory/MinerExplorer";
-import SettingsBar from "@/components/directory/SettingsBar";
 import { CoinIcon } from "@/components/directory/CoinIcon";
 import { Breadcrumbs, PageShell } from "@/components/directory/ui";
 import { allRows, loadDirectory, manufacturersOf } from "@/lib/directory";
@@ -99,7 +98,6 @@ export default async function CoinPage({ params }: Params) {
           <CoinConverter tag={coin.tag} priceUsd={coin.priceUsd} />
         </div>
         <h2 className="text-lg font-bold text-ink">Miners that mine {coin.tag}</h2>
-        <SettingsBar />
         <MinerExplorer rows={rows} manufacturers={manufacturersOf({ ...dir, miners: dir.miners.filter(canMine) })} algorithms={[coin.algorithm]} />
       </div>
     </PageShell>

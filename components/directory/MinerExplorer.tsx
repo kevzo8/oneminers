@@ -20,6 +20,7 @@ import { useMiningSettings } from "@/lib/useMiningSettings";
 import { coinColor } from "@/lib/coinIcons";
 import { CoinIcon, CoinStack } from "./CoinIcon";
 import MultiSelect from "./MultiSelect";
+import SettingsBar from "./SettingsBar";
 import { MakerMark } from "./MakerMark";
 import type { Category, Cooling } from "@/lib/catalog";
 
@@ -310,8 +311,8 @@ export default function MinerExplorer({
   return (
     <div className="mx-auto w-full max-w-[1200px] space-y-2.5">
       <div className="surface mx-auto w-full max-w-[1200px] rounded-2xl p-3 sm:p-4">
-        <div className="flex items-center gap-1.5">
-          <label className="relative flex-1 lg:max-w-sm">
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="relative min-w-[220px] flex-1 lg:max-w-sm">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
             <input
               value={query}
@@ -322,14 +323,15 @@ export default function MinerExplorer({
               aria-label="Search miners"
             />
           </label>
+          <SettingsBar inline />
           <button
             type="button"
             onClick={() => setFiltersOpen((value) => !value)}
-            className={`btn-ghost shrink-0 px-2.5 py-1.5 text-sm ${activeFilterCount ? "border-accent/40 text-accent" : ""}`}
+            className={`btn-ghost ml-auto shrink-0 px-3 py-2 text-sm ${activeFilterCount ? "border-accent/40 text-accent" : ""}`}
             aria-expanded={filtersOpen}
           >
             <SlidersHorizontal className="h-4 w-4" />
-            Filters{activeFilterCount ? ` (${activeFilterCount})` : ""}
+            {filtersOpen ? "Hide Filters" : `Show Filters${activeFilterCount ? ` (${activeFilterCount})` : ""}`}
             <ChevronDown className={`h-4 w-4 transition-transform ${filtersOpen ? "rotate-180" : ""}`} />
           </button>
         </div>

@@ -19,11 +19,14 @@ const columns = [
   {
     title: "Tools",
     links: [
-      { label: "Profitability calculator", href: "/#calculator" },
+      { label: "All tools", href: "/tools" },
+      { label: "AI assistant", href: "/tools/assistant" },
+      { label: "Profitability calculator", href: "/tools/calculator" },
       { label: "Hosting profit", href: "/hosting" },
       { label: "Hashrate converter", href: "/tools/hashrate-converter" },
       { label: "Widgets for your site", href: "/widgets" },
       { label: "Glossary", href: "/glossary" },
+      { label: "Quality report", href: "/quality" },
     ],
   },
   {
@@ -75,6 +78,11 @@ export default function SiteFooter() {
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted">
               {BRAND.name} tracks what every major ASIC miner earns, where to buy it, and what it makes when hosted.
             </p>
+            <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-semibold text-muted">
+              <a href="/best-asic-miners" className="hover:text-ink">Best miners</a>
+              <a href="/about" className="hover:text-ink">About</a>
+              <a href="/press" className="hover:text-ink">Press</a>
+            </div>
             <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-line bg-panel-soft px-3 py-1.5 text-sm text-muted">
               <Globe2 className="h-4 w-4 text-aqua" />
               Live data, updated every 10 minutes

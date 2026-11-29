@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { ArrowUp, Bot, MessageCircle, RotateCcw, Sparkles, X } from "lucide-react";
 import { chatSuggestions } from "@/lib/data";
 import { BRAND } from "@/lib/brand";
@@ -30,8 +31,8 @@ function getSessionId() {
   return id;
 }
 
-export default function ChatWidget() {
-  const [open, setOpen] = useState(false);
+function ChatWidgetInner({ inline = false }: { inline?: boolean }) {
+  const [open, setOpen] = useState(inline);
   const [messages, setMessages] = useState<Message[]>([initial]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -42,6 +43,7 @@ export default function ChatWidget() {
 
   // Load this browser's saved conversation from the database the first time the chat opens.
   useEffect(() => {
+    if (inline) setOpen(true);
     if (!open || historyLoaded) return;
     setHistoryLoaded(true);
     fetch(`/api/chat?sessionId=${encodeURIComponent(getSessionId())}`)
@@ -50,7 +52,7 @@ export default function ChatWidget() {
         if (data.messages?.length) setMessages([initial, ...data.messages]);
       })
       .catch(() => undefined);
-  }, [open, historyLoaded]);
+  }, [open, historyLoaded, inline]);
 
   function startNewChat() {
     window.localStorage.setItem(SESSION_KEY, newSessionId());
@@ -100,22 +102,14 @@ export default function ChatWidget() {
     }
   }
 
-  return (
-    <>
-      <button
-        type="button"
-        onClick={() => setOpen((value) => !value)}
-        className={`fixed bottom-6 right-6 z-[100] grid h-14 w-14 place-items-center rounded-full shadow-2xl transition-transform hover:scale-105 ${
-          open ? "bg-white text-on-accent" : "bg-accent text-on-accent pulse-ring"
-        }`}
-        aria-label={open ? "Close assistant" : "Open assistant"}
-        aria-expanded={open}
-      >
-        {open ? <X className="h-6 w-6" /> : <MessageCircle className="h-6 w-6" />}
-      </button>
-
-      {open ? (
-        <div className="fixed bottom-20 right-6 z-50 flex max-h-[min(560px,calc(100vh-10rem))] w-[calc(100vw-3rem)] max-w-sm flex-col overflow-hidden rounded-2xl border border-line bg-surface-solid/95 shadow-2xl backdrop-blur-2xl">
+  const panel = (
+    <div
+      className={
+        inline
+          ? "surface flex h-[560px] w-full flex-col overflow-hidden rounded-2xl"
+          : "fixed bottom-20 right-6 z-50 flex max-h-[min(560px,calc(100vh-10rem))] w-[calc(100vw-3rem)] max-w-sm flex-col overflow-hidden rounded-2xl border border-line bg-surface-solid/95 shadow-2xl backdrop-blur-2xl"
+      }
+    >
           <div className="flex items-center justify-between border-b border-line px-4 py-3">
             <div className="flex items-center gap-2.5">
               <span className="relative grid h-8 w-8 place-items-center rounded-xl bg-accent/10">
@@ -137,14 +131,16 @@ export default function ChatWidget() {
             >
               <RotateCcw className="h-4 w-4" />
             </button>
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              className="grid h-8 w-8 place-items-center rounded-full text-muted transition-colors hover:bg-panel-soft hover:text-ink"
-              aria-label="Close assistant"
-            >
-              <X className="h-4 w-4" />
-            </button>
+            {!inline ? (
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                className="grid h-8 w-8 place-items-center rounded-full text-muted transition-colors hover:bg-panel-soft hover:text-ink"
+                aria-label="Close assistant"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            ) : null}
             </div>
           </div>
 
@@ -229,8 +225,31 @@ export default function ChatWidget() {
               AI answers from live miner data · not investment advice
             </p>
           </form>
-        </div>
-      ) : null}
+    </div>
+  );
+
+  if (inline) return panel;
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        className={`fixed bottom-6 right-6 z-[100] grid h-14 w-14 place-items-center rounded-full shadow-2xl transition-transform hover:scale-105 ${
+          open ? "bg-white text-on-accent" : "bg-accent text-on-accent pulse-ring"
+        }`}
+        aria-label={open ? "Close assistant" : "Open assistant"}
+        aria-expanded={open}
+      >
+        {open ? <X className="h-6 w-6" /> : <MessageCircle className="h-6 w-6" />}
+      </button>
+      {open ? panel : null}
     </>
   );
+}
+
+export default function ChatWidget({ inline = false }: { inline?: boolean }) {
+  const pathname = usePathname();
+  if (pathname.startsWith("/embed/")) return null;
+  return <ChatWidgetInner inline={inline} />;
 }

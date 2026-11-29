@@ -24,7 +24,7 @@ export default function GlossaryPage() {
           <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
             Mining <span className="text-gradient">glossary</span>
           </h1>
-          <p className="mt-2 text-sm text-muted">The terms you&apos;ll meet when buying, hosting and running ASIC miners, in plain English.</p>
+          <p className="mt-2 text-base leading-relaxed text-muted">The terms you&apos;ll meet when buying, hosting and running ASIC miners, in plain English.</p>
         </div>
         <Glossary terms={GLOSSARY} />
       </div>

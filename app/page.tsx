@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowUpRight, Calculator } from "lucide-react";
 import AiDesk, { type AiExample } from "@/components/AiDesk";
 import Hero from "@/components/Hero";
 import HostingTeaser from "@/components/HostingTeaser";
@@ -6,12 +8,11 @@ import HowItWorks from "@/components/HowItWorks";
 import LeadForm from "@/components/LeadForm";
 import LiveNetwork from "@/components/LiveNetwork";
 import MarketPulse from "@/components/MarketPulse";
-import ProfitCalculator, { type CalculatorMiner } from "@/components/ProfitCalculator";
+import type { CalculatorMiner } from "@/components/ProfitCalculator";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import Ticker from "@/components/Ticker";
 import MinerExplorer from "@/components/directory/MinerExplorer";
-import SettingsBar from "@/components/directory/SettingsBar";
 import { algorithmsOf, allRows, loadDirectory, manufacturersOf, revenuesFor } from "@/lib/directory";
 import { DEFAULT_SETTINGS, dailyProfit, formatHashrate, formatUsd } from "@/lib/economics";
 import { HOSTING_SITES, LOWEST_HOSTING_RATE } from "@/lib/hosting";
@@ -21,7 +22,7 @@ import { BRAND } from "@/lib/brand";
 export const revalidate = 600;
 
 export const metadata: Metadata = {
-  title: `${BRAND.name}: ${BRAND.tagline}`,
+  title: `Pick the Best ASIC Miner | ${BRAND.name}`,
   description: BRAND.description,
   alternates: { canonical: "/" },
   openGraph: {
@@ -78,7 +79,6 @@ export default async function HomePage() {
         <Hero />
         <section id="miners" className="relative scroll-mt-20 py-4">
           <div className="mx-auto w-full max-w-7xl space-y-3 px-5 sm:px-8">
-            <SettingsBar />
             <MinerExplorer rows={allRows(dir, market)} manufacturers={manufacturersOf(dir)} algorithms={algorithmsOf(dir)} />
           </div>
         </section>
@@ -90,7 +90,22 @@ export default async function HomePage() {
         <HostingTeaser />
         <HowItWorks />
         {best ? <AiDesk example={example} /> : null}
-        <ProfitCalculator miners={calculatorMiners} />
+        <section className="px-5 pb-4 sm:px-8">
+          <div className="surface mx-auto flex max-w-7xl flex-col gap-4 rounded-2xl p-6 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <div className="flex items-center gap-2 text-sm font-bold uppercase tracking-[0.12em] text-accent">
+                <Calculator className="h-4 w-4" /> Profitability calculator
+              </div>
+              <h2 className="mt-2 text-2xl font-bold text-ink">Run the numbers for your setup.</h2>
+              <p className="mt-1 max-w-2xl text-base leading-relaxed text-muted">
+                Adjust hashrate, power, electricity, pool fee and quantity from any miner&apos;s live earnings.
+              </p>
+            </div>
+            <Link href="/tools/calculator" className="btn-primary shrink-0 px-5 py-3 text-sm">
+              Open calculator <ArrowUpRight className="h-4 w-4" />
+            </Link>
+          </div>
+        </section>
         <LeadForm />
       </main>
       <SiteFooter />

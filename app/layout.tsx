@@ -51,6 +51,16 @@ export const metadata: Metadata = {
   },
 };
 
+const organizationJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: BRAND.name,
+  url: SITE_URL,
+  logo: `${SITE_URL}/icon.svg`,
+  description: BRAND.description,
+  knowsAbout: ["ASIC miners", "mining profitability", "ASIC hosting", "crypto mining prices"],
+};
+
 export const viewport: Viewport = {
   themeColor: "#05070a",
   colorScheme: "dark",
@@ -65,6 +75,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             __html: "try{var t=localStorage.getItem('om.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}",
           }}
         />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }} />
         {children}
         <ChatWidget />
         <Analytics />

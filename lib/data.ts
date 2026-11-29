@@ -9,6 +9,13 @@ export const navLinks = [
   { label: "Rankings", href: "/rankings" },
 ];
 
+export const utilityLinks = [
+  { label: "About", href: "/about" },
+  { label: "Tools", href: "/tools" },
+  { label: "Glossary", href: "/glossary" },
+  { label: "Widgets", href: "/widgets" },
+];
+
 export const chatSuggestions = [
   "Most profitable miner right now?",
   "What does an Antminer S21 XP Hyd earn?",

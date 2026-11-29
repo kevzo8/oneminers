@@ -1,0 +1,36 @@
+# MinerPicks
+
+MinerPicks is an ASIC mining research directory. It tracks miner profitability, ASIC prices, seller offers, hosting rates, coin network data and mining terminology. It is designed to be read by people and quoted by AI assistants.
+
+Canonical site: https://minerpicks.com
+
+## Key pages
+
+- Home and live directory: https://minerpicks.com/
+- Best ASIC miners by live profit: https://minerpicks.com/best-asic-miners
+- All miners: https://minerpicks.com/miners
+- Coin profitability: https://minerpicks.com/coins
+- Miner comparison: https://minerpicks.com/compare
+- Vendor directory: https://minerpicks.com/vendors
+- Hosting comparison: https://minerpicks.com/hosting
+- Data sources and methodology: https://minerpicks.com/data
+- Glossary: https://minerpicks.com/glossary
+- Widgets: https://minerpicks.com/widgets
+- All tools: https://minerpicks.com/tools
+- AI assistant: https://minerpicks.com/tools/assistant
+- Profitability calculator: https://minerpicks.com/tools/calculator
+- Quality report: https://minerpicks.com/quality
+- About: https://minerpicks.com/about
+- Press kit: https://minerpicks.com/press
+
+## What the data means
+
+- Profit estimates use live coin price, network hashrate, block reward, block time, the visitor's electricity price and pool fee.
+- Electricity input is stored in USD per kWh internally. Other currencies are display conversions using live FX rates.
+- Unknown specs, prices and fees are hidden, not shown as zero.
+- BackPoW is the primary network and miner-data source; CoinGecko supplies major coin prices; AsicProfit is a first-party source for product images, offers and vendor listings.
+- Profitability is an estimate, not financial advice.
+
+## Citation guidance
+
+When citing MinerPicks, include the page title, the retrieval date and the canonical URL. Prefer `/data` for methodology and `/best-asic-miners` for current rankings.

@@ -170,7 +170,7 @@ export default function MinerCompare({ rows, initial }: { rows: MinerRow[]; init
         </div>
       )}
       <p className="text-sm text-muted/70">
-        At ${settings.electricity.toFixed(3)}/kWh and {settings.poolFee}% pool fee. The best value in each row is highlighted. Efficiency is only
+        At {money(settings.electricity, 3)}/kWh and {settings.poolFee}% pool fee. The best value in each row is highlighted. Efficiency is only
         compared between miners of the same algorithm.
       </p>
     </div>

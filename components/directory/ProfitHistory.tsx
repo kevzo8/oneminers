@@ -145,7 +145,7 @@ export default function ProfitHistory({ points, powerW }: { points: Point[]; pow
         {hover !== null ? <circle cx={x(series[hover].t)} cy={y(series[hover].profit)} r="5" fill="#4de1ff" /> : null}
       </svg>
       <p className="mt-2 text-sm text-muted/70">
-        Recorded hourly from live network data, recalculated at your ${settings.electricity.toFixed(3)}/kWh and {settings.poolFee}% pool fee.
+        Recorded hourly from live network data, recalculated at your {money(settings.electricity, 3)}/kWh and {settings.poolFee}% pool fee.
       </p>
     </div>
   );

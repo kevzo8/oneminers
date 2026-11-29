@@ -25,10 +25,10 @@ export default function Glossary({ terms }: { terms: Term[] }) {
       <div className="surface space-y-3 rounded-2xl p-4">
         <label className="relative block sm:max-w-sm">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search terms…" className="input" style={{ paddingLeft: "2.25rem" }} aria-label="Search glossary" />
+          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search terms…" className="input text-base" style={{ paddingLeft: "2.25rem" }} aria-label="Search glossary" />
         </label>
         <div className="flex flex-wrap gap-1">
-          <button type="button" onClick={() => setLetter(null)} className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${letter === null ? "bg-aqua/15 text-aqua" : "text-muted hover:text-ink"}`}>
+          <button type="button" onClick={() => setLetter(null)} className={`rounded-lg px-3 py-2 text-sm font-semibold ${letter === null ? "bg-aqua/15 text-aqua" : "text-muted hover:text-ink"}`}>
             All
           </button>
           {LETTERS.map((value) => (
@@ -37,22 +37,22 @@ export default function Glossary({ terms }: { terms: Term[] }) {
               type="button"
               disabled={!present.has(value)}
               onClick={() => setLetter(value)}
-              className={`w-8 rounded-lg py-1 text-xs font-semibold disabled:opacity-25 ${letter === value ? "bg-aqua/15 text-aqua" : "text-muted hover:text-ink"}`}
+              className={`h-9 w-9 rounded-lg py-2 text-sm font-semibold disabled:opacity-25 ${letter === value ? "bg-aqua/15 text-aqua" : "text-muted hover:text-ink"}`}
             >
               {value}
             </button>
           ))}
         </div>
       </div>
-      <dl className="grid gap-3 md:grid-cols-2">
+      <dl className="grid gap-4 md:grid-cols-2">
         {visible.map((t) => (
-          <div key={t.term} id={t.term.toLowerCase().replace(/[^a-z0-9]+/g, "-")} className="surface rounded-2xl p-4">
-            <dt className="text-sm font-bold text-ink">{t.term}</dt>
-            <dd className="mt-1 text-xs leading-relaxed text-muted">{t.definition}</dd>
+          <div key={t.term} id={t.term.toLowerCase().replace(/[^a-z0-9]+/g, "-")} className="surface rounded-2xl p-5 sm:p-6">
+            <dt className="text-lg font-bold text-ink">{t.term}</dt>
+            <dd className="mt-2 text-base leading-7 text-muted">{t.definition}</dd>
           </div>
         ))}
       </dl>
-      {visible.length === 0 ? <p className="py-10 text-center text-sm text-muted">No terms match.</p> : null}
+      {visible.length === 0 ? <p className="py-10 text-center text-base text-muted">No terms match.</p> : null}
     </div>
   );
 }

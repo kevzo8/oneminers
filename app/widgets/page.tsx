@@ -29,8 +29,10 @@ export default async function WidgetsPage() {
             with the network every 10 minutes.
           </p>
         </div>
-        <WidgetBuilder miners={miners} />
-        <PartnerBadgeCard />
+        <div className="grid items-start gap-6 lg:grid-cols-2">
+          <WidgetBuilder miners={miners} compact />
+          <PartnerBadgeCard />
+        </div>
       </div>
     </PageShell>
   );

@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Activity, Database, Store } from "lucide-react";
 import MinerExplorer from "@/components/directory/MinerExplorer";
 import RiskDisclaimer from "@/components/directory/RiskDisclaimer";
-import SettingsBar from "@/components/directory/SettingsBar";
 import { Breadcrumbs, PageShell } from "@/components/directory/ui";
 import { algorithmsOf, allRows, loadDirectory, manufacturersOf } from "@/lib/directory";
 import { getMarket } from "@/lib/market";
@@ -57,8 +56,6 @@ export default async function MinersPage() {
             ))}
           </div>
         </div>
-
-        <SettingsBar />
 
         <MinerExplorer rows={rows} manufacturers={manufacturersOf(dir)} algorithms={algorithmsOf(dir)} paginate />
 

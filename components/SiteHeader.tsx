@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ArrowUpRight, LogIn, Menu, X } from "lucide-react";
-import { navLinks } from "@/lib/data";
+import { navLinks, utilityLinks } from "@/lib/data";
 import { BRAND } from "@/lib/brand";
 import HeaderSettings from "@/components/directory/HeaderSettings";
 import GlobalSearch from "@/components/directory/GlobalSearch";
@@ -91,16 +91,27 @@ export default function SiteHeader() {
       }`}
     >
       <div className="hidden border-b border-line/60 bg-bg/60 lg:block">
-        <div className="mx-auto flex h-12 w-full max-w-7xl items-center justify-end gap-5 px-5 sm:px-8">
-          <div className="shrink-0">
-            <HeaderSettings />
+        <div className="mx-auto flex h-12 w-full max-w-7xl items-center justify-between gap-5 px-5 sm:px-8">
+          <div className="flex items-center gap-4">
+            <span className="hidden truncate text-sm font-semibold text-ink xl:inline">Optimize your crypto mining with our tools &amp; data</span>
+            <span className="hidden h-4 w-px bg-line xl:block" aria-hidden="true" />
+            {utilityLinks.map((link) => (
+              <a key={link.href} href={link.href} className="whitespace-nowrap text-sm font-medium text-muted transition-colors hover:text-ink">
+                {link.label}
+              </a>
+            ))}
           </div>
-          <a
-            href="/vendor-portal"
-            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-accent/35 bg-accent/10 px-3.5 py-2 text-sm font-semibold text-accent transition-colors hover:bg-accent/20"
-          >
-            <LogIn className="h-4 w-4" /> Seller Portal
-          </a>
+          <div className="flex items-center gap-5">
+            <div className="shrink-0">
+              <HeaderSettings />
+            </div>
+            <a
+              href="/vendor-portal"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-accent/35 bg-accent/10 px-3.5 py-2 text-sm font-semibold text-accent transition-colors hover:bg-accent/20"
+            >
+              <LogIn className="h-4 w-4" /> Seller Portal
+            </a>
+          </div>
         </div>
       </div>
 
@@ -151,6 +162,18 @@ export default function SiteHeader() {
                 {link.label}
               </a>
             ))}
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              {utilityLinks.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setOpen(false)}
+                  className="rounded-lg border border-line bg-panel-soft px-3 py-2 text-sm font-medium text-muted hover:text-ink"
+                >
+                  {link.label}
+                </a>
+              ))}
+            </div>
             <a
               href="/vendor-portal"
               onClick={() => setOpen(false)}

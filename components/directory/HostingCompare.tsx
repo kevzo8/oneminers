@@ -80,7 +80,7 @@ export default function HostingCompare({ miners, fixedSlug }: { miners: Hostable
         {uplift > 0 ? (
           <div className="rounded-2xl border border-accent/25 bg-accent/[0.07] px-4 py-3 text-sm text-ink">
             Hosting in <strong>{best.site.name}</strong> earns{" "}
-            <strong className="text-accent">{money(uplift)}/day more</strong> than your power at ${settings.electricity.toFixed(3)}/kWh.
+            <strong className="text-accent">{money(uplift)}/day more</strong> than your power at {money(settings.electricity, 3)}/kWh.
           </div>
         ) : null}
       </div>
@@ -124,7 +124,7 @@ export default function HostingCompare({ miners, fixedSlug }: { miners: Hostable
                   </div>
                   <span className="text-sm text-muted/70">set in the power control</span>
                 </td>
-                <td className="px-4 py-3 text-right text-sm tabular-nums text-muted">{(settings.electricity * 100).toFixed(1)}¢/kWh</td>
+                <td className="px-4 py-3 text-right text-sm tabular-nums text-muted">{money(settings.electricity, 3)}/kWh</td>
                 <td className="px-4 py-3 text-right text-sm text-muted">—</td>
                 <td className="px-4 py-3 text-right text-sm tabular-nums text-muted">{money(-own.electricity)}</td>
                 <td className={`px-4 py-3 text-right text-base font-bold tabular-nums ${own.profit >= 0 ? "text-accent" : "text-red-400"}`}>{money(own.profit)}</td>

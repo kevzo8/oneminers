@@ -12,7 +12,7 @@ const SIZES = [
   { key: "responsive", label: "Responsive", width: "100%", height: "260" },
 ] as const;
 
-export default function WidgetBuilder({ miners }: { miners: Option[] }) {
+export default function WidgetBuilder({ miners, compact = false }: { miners: Option[]; compact?: boolean }) {
   const [slug, setSlug] = useState(miners[0]?.slug ?? "");
   const [electricity, setElectricity] = useState(0.07);
   const [size, setSize] = useState<(typeof SIZES)[number]["key"]>("wide");
@@ -35,7 +35,7 @@ export default function WidgetBuilder({ miners }: { miners: Option[] }) {
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[0.8fr_1.2fr]">
+    <div className={compact ? "grid gap-6" : "grid gap-6 lg:grid-cols-[0.8fr_1.2fr]"}>
       <div className="surface space-y-4 rounded-2xl p-5">
         <div className="block">
           <span className="text-xs font-semibold uppercase tracking-[0.1em] text-muted">Miner</span>

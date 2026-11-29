@@ -171,7 +171,7 @@ export default function ProfitPanel({
         </div>
       </div>
       <p className="mt-3 text-sm leading-relaxed text-muted/70">
-        At ${settings.electricity.toFixed(3)}/kWh and {settings.poolFee}% pool fee. Assumes today&apos;s difficulty and
+        At {money(settings.electricity, 3)}/kWh and {settings.poolFee}% pool fee. Assumes today&apos;s difficulty and
         price stay constant, which they won&apos;t.
       </p>
     </div>

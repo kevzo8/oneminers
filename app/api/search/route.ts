@@ -2,13 +2,24 @@ import { NextResponse } from "next/server";
 import { loadDirectory } from "@/lib/directory";
 import { getMarket } from "@/lib/market";
 import { HOSTING_SITES } from "@/lib/hosting";
-import { navLinks } from "@/lib/data";
+import { navLinks, utilityLinks } from "@/lib/data";
 import { formatHashrate } from "@/lib/economics";
 
 export const runtime = "nodejs";
 export const revalidate = 300;
 
 type SearchResult = { type: string; label: string; detail: string; href: string };
+
+const editorialLinks = [
+  { label: "Best ASIC miners", href: "/best-asic-miners" },
+  { label: "About MinerPicks", href: "/about" },
+  { label: "Press kit", href: "/press" },
+  { label: "All tools", href: "/tools" },
+  { label: "AI assistant", href: "/tools/assistant" },
+  { label: "Profitability calculator", href: "/tools/calculator" },
+  { label: "Quality report", href: "/quality" },
+  { label: "Data & history", href: "/data" },
+];
 
 export async function GET(request: Request) {
   const query = new URL(request.url).searchParams.get("q")?.trim().toLowerCase() ?? "";
@@ -53,7 +64,7 @@ export async function GET(request: Request) {
     }
   }
 
-  const pageMatches = navLinks.filter((link) => link.label.toLowerCase().includes(query));
+  const pageMatches = [...navLinks, ...utilityLinks, ...editorialLinks].filter((link) => link.label.toLowerCase().includes(query));
   for (const link of pageMatches) push({ type: "Page", label: link.label, detail: "Site section", href: link.href });
 
   return NextResponse.json({ results: results.slice(0, 18) });

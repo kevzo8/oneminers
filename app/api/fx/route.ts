@@ -23,8 +23,9 @@ async function frankfurterRates(): Promise<RateMap> {
 
 async function coingeckoRates(codes: readonly string[]): Promise<RateMap> {
   if (!codes.length) return {};
+  const requested = Array.from(new Set([...codes, "USD"]));
   const res = await fetch(
-    `https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=${codes.map((code) => code.toLowerCase()).join(",")}`,
+    `https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=${requested.map((code) => code.toLowerCase()).join(",")}`,
     { next: { revalidate: 600 }, signal: AbortSignal.timeout(5000) }
   );
   if (!res.ok) throw new Error(String(res.status));
