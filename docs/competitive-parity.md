@@ -58,7 +58,7 @@ Coin icon coverage: 41 of 53 unique tags. Fallback monograms: AUR, BTCII, KRG, M
 
 ## Remaining gaps
 
-1. **Product photos.** The biggest remaining visual gap versus MiningNow and ASICMinerValue. Brand icons are now present for 33 curated manufacturers; product photography still needs licensed assets.
+1. **Product photos.** Exact-model product images now sync from first-party AsicProfit through the admin-approved `minerMedia` pipeline. Brand icons are present for 33 curated manufacturers.
 2. **News, pools and mining software.** Common on Hashrate.no and MiningNow. These need maintained data and sources. A future version could use official pool/software links with no invented fees or specs.
 3. **GPU / CPU / FPGA coverage.** WhatToMine and Hashrate.no cover these; MinerPicks is intentionally ASIC-only.
 4. **Public API and accounts.** WhatToMine offers both; MinerPicks has a seller portal but no public miner API or buyer accounts.
@@ -67,6 +67,7 @@ Coin icon coverage: 41 of 53 unique tags. Fallback monograms: AUR, BTCII, KRG, M
 ## Guardrails
 
 - No reverse engineering or scraping of competitor sites. Public pages were used only as a presentation benchmark.
+- AsicProfit is first-party (same owner) and may be synced for exact-model product images, JSON-LD product data, vendor listings, individual offers and video metadata.
 - No invented specs, prices, fees or product images. Unknown values stay blank.
 - Sample vendors and offers remain development-only and are hidden from production snapshots.
 - Brand favicons come from a curated list of manufacturer domains, not competitor sites; trademarks belong to their owners.

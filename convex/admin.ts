@@ -129,7 +129,8 @@ export const attachVendorOwner = internalMutation({
       ownerId: userId,
       status: "approved",
       partnerLinkStatus: "found",
-      partnerLinkUrl: "https://oneminers.com",
+        partnerLinkUrl: "https://minerpicks.com",
+
     });
   },
 });

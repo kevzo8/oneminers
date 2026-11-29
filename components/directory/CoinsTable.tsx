@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { CoinChip } from "./MinerExplorer";
 import Sparkline from "./Sparkline";
 import type { CoinMarket } from "@/lib/coinMarkets";
@@ -12,6 +12,9 @@ import type { MarketCoin } from "@/lib/market";
 
 type SortKey = "coin" | "algorithm" | "price" | "change" | "marketCap" | "nethash" | "reward" | "blockTime" | "mined" | "miners";
 type Sort = { key: SortKey; dir: "asc" | "desc" };
+
+const PAGE_SIZE = 20;
+const TEXT_SORT_KEYS: SortKey[] = ["coin", "algorithm"];
 
 function SortHeader({
   label,
@@ -75,17 +78,23 @@ export default function CoinsTable({
   markets: Record<string, CoinMarket>;
 }) {
   const [sort, setSort] = useState<Sort>({ key: "mined", dir: "desc" });
+  const [page, setPage] = useState(1);
 
   function toggleSort(key: SortKey) {
+    setPage(1);
     setSort((current) =>
-      current.key === key ? { key, dir: current.dir === "asc" ? "desc" : "asc" } : { key, dir: "desc" }
+      current.key === key
+        ? { key, dir: current.dir === "asc" ? "desc" : "asc" }
+        : { key, dir: TEXT_SORT_KEYS.includes(key) ? "asc" : "desc" }
     );
   }
 
   const rows = useMemo(() => {
-    const mapped = coins.map((coin) => {
+    const unique = Array.from(new Map(coins.map((coin) => [coin.id, coin])).values());
+    const mapped = unique.map((coin) => {
       const perDay = (86_400 / coin.blockTimeSec) * coin.blockReward;
       return {
+        id: coin.id,
         coin,
         perDay,
         minedUsd: perDay * coin.priceUsd,
@@ -95,37 +104,53 @@ export default function CoinsTable({
       };
     });
     const direction = sort.dir === "asc" ? 1 : -1;
-    return [...mapped].sort((a, b) => {
+    return mapped.sort((a, b) => {
+      let result = 0;
       switch (sort.key) {
         case "coin":
-          return a.coin.name.localeCompare(b.coin.name) * direction || a.coin.tag.localeCompare(b.coin.tag) * direction;
+          result = a.coin.name.localeCompare(b.coin.name) * direction || a.coin.tag.localeCompare(b.coin.tag) * direction;
+          break;
         case "algorithm":
-          return a.coin.algorithm.localeCompare(b.coin.algorithm) * direction;
+          result = a.coin.algorithm.localeCompare(b.coin.algorithm) * direction;
+          break;
         case "price":
-          return (a.coin.priceUsd - b.coin.priceUsd) * direction;
+          result = (a.coin.priceUsd - b.coin.priceUsd) * direction;
+          break;
         case "change":
-          return compareNullable(a.change, b.change, direction);
+          result = compareNullable(a.change, b.change, direction);
+          break;
         case "marketCap":
-          return compareNullable(a.marketCap, b.marketCap, direction);
+          result = compareNullable(a.marketCap, b.marketCap, direction);
+          break;
         case "nethash":
-          return (a.coin.nethashHs - b.coin.nethashHs) * direction;
+          result = (a.coin.nethashHs - b.coin.nethashHs) * direction;
+          break;
         case "reward":
-          return (a.coin.blockReward - b.coin.blockReward) * direction;
+          result = (a.coin.blockReward - b.coin.blockReward) * direction;
+          break;
         case "blockTime":
-          return (a.coin.blockTimeSec - b.coin.blockTimeSec) * direction;
+          result = (a.coin.blockTimeSec - b.coin.blockTimeSec) * direction;
+          break;
         case "miners":
-          return (a.miners - b.miners) * direction;
+          result = (a.miners - b.miners) * direction;
+          break;
         default:
-          return (a.minedUsd - b.minedUsd) * direction;
+          result = (a.minedUsd - b.minedUsd) * direction;
       }
+      return result || a.id.localeCompare(b.id);
     });
   }, [coins, minerCounts, markets, sort]);
 
+  const totalPages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const pageRows = rows.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+
   return (
-    <div className="surface overflow-x-auto rounded-2xl">
+    <div className="surface rounded-2xl">
+      <div className="overflow-x-auto">
       <table className="w-full min-w-[1100px] text-left">
         <thead>
-          <tr className="border-b border-line text-xs uppercase tracking-[0.1em] text-muted">
+          <tr className="border-b border-line text-sm uppercase tracking-[0.1em] text-muted">
             <SortHeader label="Coin" sortKey="coin" sort={sort} onSort={toggleSort} />
             <SortHeader label="Algorithm" sortKey="algorithm" sort={sort} onSort={toggleSort} />
             <SortHeader label="Price" sortKey="price" sort={sort} onSort={toggleSort} align="right" />
@@ -140,39 +165,77 @@ export default function CoinsTable({
           </tr>
         </thead>
         <tbody>
-          {rows.map(({ coin, perDay, minedUsd, change, marketCap, miners }) => (
-            <tr key={coin.tag} className="border-b border-line/60 last:border-0 hover:bg-panel-soft">
+          {pageRows.map(({ id, coin, perDay, minedUsd, change, marketCap, miners }) => (
+            <tr key={id} className="border-b border-line/60 last:border-0 hover:bg-panel-soft">
               <td className="px-4 py-3">
                 <Link href={`/coins/${coin.id.toLowerCase()}`} className="flex items-center gap-2">
                   <CoinChip tag={coin.tag} />
                   <span className="text-sm font-semibold text-ink hover:text-accent">{coin.name}</span>
                 </Link>
               </td>
-              <td className="px-4 py-3 text-xs text-muted">{coin.algorithm}</td>
+              <td className="px-4 py-3 text-sm text-muted">{coin.algorithm}</td>
               <td className="px-4 py-3 text-right text-sm tabular-nums text-ink">{formatPrice(coin.priceUsd)}</td>
-              <td className={`px-4 py-3 text-right text-xs font-semibold tabular-nums ${(change ?? 0) >= 0 ? "text-accent" : "text-red-400"}`}>
+              <td className={`px-4 py-3 text-right text-sm font-semibold tabular-nums ${(change ?? 0) >= 0 ? "text-accent" : "text-red-400"}`}>
                 {change != null ? `${change >= 0 ? "+" : ""}${change.toFixed(2)}%` : "—"}
               </td>
-              <td className="px-4 py-3 text-right text-xs tabular-nums text-muted">{compactUsd(marketCap)}</td>
+              <td className="px-4 py-3 text-right text-sm tabular-nums text-muted">{compactUsd(marketCap)}</td>
               <td className="px-4 py-3">
                 <Sparkline values={markets[coin.tag]?.sparkline ?? coin.history.slice(-7).map((point) => point.priceUsd)} />
               </td>
-              <td className="px-4 py-3 text-right text-xs tabular-nums text-muted">{formatNethash(coin.nethashHs, coin.algorithm)}</td>
-              <td className="px-4 py-3 text-right text-xs tabular-nums text-muted">
+              <td className="px-4 py-3 text-right text-sm tabular-nums text-muted">{formatNethash(coin.nethashHs, coin.algorithm)}</td>
+              <td className="px-4 py-3 text-right text-sm tabular-nums text-muted">
                 {formatCoins(coin.blockReward)} {coin.tag}
               </td>
-              <td className="px-4 py-3 text-right text-xs tabular-nums text-muted">
+              <td className="px-4 py-3 text-right text-sm tabular-nums text-muted">
                 {coin.blockTimeSec >= 60 ? `${(coin.blockTimeSec / 60).toFixed(1)} min` : `${coin.blockTimeSec.toFixed(coin.blockTimeSec < 1 ? 2 : 0)} s`}
               </td>
-              <td className="px-4 py-3 text-right text-xs tabular-nums text-ink">
+              <td className="px-4 py-3 text-right text-sm tabular-nums text-ink">
                 {formatCoins(perDay)} {coin.tag}
-                <span className="block text-xs text-muted">${Math.round(minedUsd).toLocaleString("en-US")}</span>
+                <span className="block text-sm text-muted">${Math.round(minedUsd).toLocaleString("en-US")}</span>
               </td>
-              <td className="px-4 py-3 text-right text-xs tabular-nums text-ink">{miners}</td>
+              <td className="px-4 py-3 text-right text-sm tabular-nums text-ink">{miners}</td>
             </tr>
           ))}
+          {pageRows.length === 0 ? (
+            <tr>
+              <td colSpan={11} className="px-4 py-10 text-center text-base text-muted">
+                No coins match this view.
+              </td>
+            </tr>
+          ) : null}
         </tbody>
       </table>
+      </div>
+      {rows.length > PAGE_SIZE ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-3">
+          <span className="text-sm text-muted">
+            Showing {(currentPage - 1) * PAGE_SIZE + 1}–{Math.min(currentPage * PAGE_SIZE, rows.length)} of {rows.length} coins
+          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setPage((value) => Math.max(1, value - 1))}
+              disabled={currentPage === 1}
+              className="btn-ghost px-3 py-1.5 text-sm disabled:opacity-40"
+              aria-label="Previous page"
+            >
+              <ChevronLeft className="h-4 w-4" /> Previous
+            </button>
+            <span className="text-sm font-semibold tabular-nums text-ink">
+              {currentPage}/{totalPages}
+            </span>
+            <button
+              type="button"
+              onClick={() => setPage((value) => Math.min(totalPages, value + 1))}
+              disabled={currentPage === totalPages}
+              className="btn-ghost px-3 py-1.5 text-sm disabled:opacity-40"
+              aria-label="Next page"
+            >
+              Next <ChevronRight className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -14,6 +14,7 @@ export default function SearchSelect<T extends string>({
   className = "w-full",
   disabled = false,
   placeholder = "Find…",
+  displayLabel,
 }: {
   value: T;
   options: readonly (T | SelectOption<T>)[];
@@ -22,6 +23,7 @@ export default function SearchSelect<T extends string>({
   className?: string;
   disabled?: boolean;
   placeholder?: string;
+  displayLabel?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [filter, setFilter] = useState("");
@@ -73,7 +75,7 @@ export default function SearchSelect<T extends string>({
         aria-label={label}
         aria-expanded={open}
       >
-        <span className="truncate">{current?.label ?? value}</span>
+        <span className="truncate">{displayLabel ?? current?.label ?? value}</span>
         <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted" />
       </button>
       {open ? (

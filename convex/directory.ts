@@ -1,11 +1,22 @@
 import { v } from "convex/values";
-import { query } from "./_generated/server";
+import { query, type QueryCtx } from "./_generated/server";
 import type { Doc } from "./_generated/dataModel";
+import { youtubeEmbedUrl } from "../lib/media";
 
 export const PARTNER_GRACE_DAYS = 14;
 
 /** Vendors created by QA or seeding runs must never reach the public directory. */
 const TEST_VENDOR = /^(qa|test)(?:[-_ ]|$)/i;
+
+function hasMinerPicksLink(vendor: Doc<"vendors">) {
+  if (!vendor.partnerLinkUrl) return false;
+  try {
+    const url = new URL(vendor.partnerLinkUrl);
+    return url.hostname === "minerpicks.com" || url.hostname.endsWith(".minerpicks.com");
+  } catch {
+    return false;
+  }
+}
 
 /**
  * Listings go public as soon as a seller adds them. A seller is hidden only when an admin rejects
@@ -16,11 +27,12 @@ export function isPublicVendor(vendor: Doc<"vendors">, now: number) {
   if (vendor.sample && process.env.SAMPLE_DATA !== "allowed") return false;
   if (vendor.status === "rejected") return false;
   if (!vendor.ownerId) return vendor.status === "approved"; // added by the team
-  if (vendor.partnerLinkStatus === "found") return true;
+  if (vendor.partnerLinkStatus === "found" && hasMinerPicksLink(vendor)) return true;
   return now - vendor.createdAt < PARTNER_GRACE_DAYS * 86_400_000;
 }
 
-function publicVendor(vendor: Doc<"vendors">) {
+async function publicVendor(ctx: QueryCtx, vendor: Doc<"vendors">) {
+  const logoUrl = vendor.logoStorageId ? await ctx.storage.getUrl(vendor.logoStorageId) : vendor.logoUrl;
   return {
     _id: vendor._id,
     slug: vendor.slug,
@@ -38,8 +50,11 @@ function publicVendor(vendor: Doc<"vendors">) {
     reviews: vendor.reviews,
     tier: vendor.tier,
     verified: vendor.verified,
+    verifiedAt: vendor.verifiedAt,
     sample: vendor.sample,
-    partner: !vendor.ownerId || vendor.partnerLinkStatus === "found",
+    partner: vendor.partnerLinkStatus === "found" && hasMinerPicksLink(vendor),
+    logoUrl: vendor.logoUsageStatus === "approved" ? logoUrl ?? undefined : undefined,
+    companyType: vendor.companyType,
   };
 }
 
@@ -77,14 +92,51 @@ export const snapshot = query({
           psuIncluded: offer.psuIncluded,
           warrantyMonths: offer.warrantyMonths,
           updatedAt: offer.updatedAt,
+          priceCurrency: offer.priceCurrency,
+          priceSource: offer.priceSource,
+          offerUrl: offer.offerUrl,
+          priceVerifiedAt: offer.priceVerifiedAt,
+          priceExpiresAt: offer.priceExpiresAt,
+          notes: offer.notes,
         });
       }
     }
 
+    const mediaRows = await ctx.db
+      .query("minerMedia")
+      .withIndex("by_status", (q) => q.eq("usageStatus", "approved"))
+      .take(1000);
+    const minerMedia = [];
+    for (const media of mediaRows) {
+      if (!activeSlugs.has(media.minerSlug)) continue;
+      const url = media.storageId ? await ctx.storage.getUrl(media.storageId) : null;
+      minerMedia.push({
+        id: media._id,
+        minerSlug: media.minerSlug,
+        mediaType: media.mediaType,
+        sourceType: media.sourceType,
+        title: media.title,
+        sourceUrl: media.sourceUrl,
+        embedUrl: media.embedUrl ?? youtubeEmbedUrl(media.sourceUrl) ?? undefined,
+        url: url ?? media.directMediaUrl ?? undefined,
+        thumbnailUrl: media.thumbnailUrl,
+        creatorName: media.creatorName,
+        creatorUrl: media.creatorUrl,
+        license: media.license,
+        licenseUrl: media.licenseUrl,
+        attribution: media.attribution,
+        altText: media.altText,
+        caption: media.caption,
+        publishedAt: media.publishedAt,
+        retrievedAt: media.retrievedAt,
+      });
+    }
+
     return {
       miners: miners.map(({ _id, _creationTime, active, ...miner }) => miner),
-      vendors: vendors.map(publicVendor),
+      vendors: await Promise.all(vendors.map((vendor) => publicVendor(ctx, vendor))),
       offers,
+      minerMedia,
     };
   },
 });

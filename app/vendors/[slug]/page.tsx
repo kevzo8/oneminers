@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AlertCircle, ArrowLeft, ArrowUpRight, CalendarDays, Clock, CreditCard, Globe, Mail, ShieldAlert, ShieldCheck, Star } from "lucide-react";
-import { Breadcrumbs, Flag, MinerGlyph, PageShell, TierBadge, VerifiedBadge } from "@/components/directory/ui";
-import { getMiner, getVendor, loadDirectory, loadVendorPreview, offersForVendor, type VendorPreview } from "@/lib/directory";
-import { formatHashrate, formatUsd } from "@/lib/economics";
+import { AlertCircle, ArrowLeft, CalendarDays, Clock, CreditCard, Globe, Mail, ShieldAlert, ShieldCheck, Star } from "lucide-react";
+import VendorLogo from "@/components/directory/VendorLogo";
+import VendorListingsTable from "@/components/directory/VendorListingsTable";
+import { Breadcrumbs, Flag, PageShell, TierBadge, VerifiedBadge } from "@/components/directory/ui";
+import { getMiner, getVendor, loadDirectory, loadVendorPreview, minerImageUrl, offersForVendor, type VendorPreview } from "@/lib/directory";
 
 export const revalidate = 60;
 
@@ -58,11 +59,11 @@ function VendorPreviewPage({ preview }: { preview: VendorPreview }) {
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-3xl font-bold tracking-tight text-ink">{preview.name}</h1>
-                <span className="rounded-full border border-amber/30 bg-amber/10 px-2 py-0.5 text-xs font-bold uppercase tracking-[0.12em] text-amber">
+                <span className="rounded-full border border-amber/30 bg-amber/10 px-2 py-0.5 text-sm font-bold uppercase tracking-[0.12em] text-amber">
                   {preview.status}
                 </span>
                 {preview.sample ? (
-                  <span className="rounded-full border border-line bg-panel-soft px-2 py-0.5 text-xs font-bold uppercase tracking-[0.12em] text-muted">
+                  <span className="rounded-full border border-line bg-panel-soft px-2 py-0.5 text-sm font-bold uppercase tracking-[0.12em] text-muted">
                     Sample
                   </span>
                 ) : null}
@@ -114,10 +115,10 @@ export default async function VendorPage({ params }: Params) {
     notFound();
   }
 
-  const listings = offersForVendor(dir, vendor.slug)
-    .map((offer) => ({ offer, miner: getMiner(dir, offer.minerSlug) }))
-    .filter((row): row is { offer: typeof row.offer; miner: NonNullable<typeof row.miner> } => Boolean(row.miner))
-    .sort((a, b) => a.miner.algorithm.localeCompare(b.miner.algorithm) || b.offer.price - a.offer.price);
+  const listings = offersForVendor(dir, vendor.slug).flatMap((offer) => {
+    const miner = getMiner(dir, offer.minerSlug);
+    return miner ? [{ offer, miner, imageUrl: minerImageUrl(dir, miner.slug) }] : [];
+  });
 
   const inStock = listings.filter((row) => row.offer.availability === "In stock").length;
   const website = vendor.website.startsWith("http") ? vendor.website : null;
@@ -137,24 +138,18 @@ export default async function VendorPage({ params }: Params) {
         <section className="surface rounded-3xl p-6 sm:p-8">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
             <div className="flex items-start gap-4">
-              <span className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl border border-line bg-panel-soft text-xl font-bold text-accent">
-                {vendor.name
-                  .split(" ")
-                  .slice(0, 2)
-                  .map((word) => word[0])
-                  .join("")}
-              </span>
+              <VendorLogo name={vendor.name} logoUrl={vendor.logoUrl} size="lg" />
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <h1 className="text-3xl font-bold tracking-tight text-ink">{vendor.name}</h1>
                   <TierBadge tier={vendor.tier} />
-                  {vendor.sample ? <span className="rounded-full border border-line bg-panel-soft px-2 py-0.5 text-xs font-bold uppercase tracking-[0.12em] text-muted">Sample</span> : null}
+                  {vendor.sample ? <span className="rounded-full border border-line bg-panel-soft px-2 py-0.5 text-sm font-bold uppercase tracking-[0.12em] text-muted">Sample</span> : null}
                 </div>
                 <div className="mt-2 flex flex-wrap items-center gap-3">
                   <Flag code={vendor.countryCode} label={vendor.country} />
                   <VerifiedBadge verified={vendor.verified} partner={vendor.partner} />
                   {vendor.reviews > 0 ? (
-                    <span className="inline-flex items-center gap-1 text-xs text-muted">
+                    <span className="inline-flex items-center gap-1 text-sm text-muted">
                       <Star className="h-3.5 w-3.5 fill-amber text-amber" />
                       {vendor.rating.toFixed(1)} · {vendor.reviews} reviews
                     </span>
@@ -180,7 +175,7 @@ export default async function VendorPage({ params }: Params) {
               <div key={fact.label} className="rounded-xl border border-line bg-panel-soft p-3">
                 <fact.icon className="h-4 w-4 text-aqua" />
                 <div className="mt-2 text-sm font-semibold text-ink">{fact.value}</div>
-                <div className="text-xs uppercase tracking-[0.1em] text-muted">{fact.label}</div>
+                <div className="text-sm uppercase tracking-[0.1em] text-muted">{fact.label}</div>
               </div>
             ))}
           </div>
@@ -191,61 +186,15 @@ export default async function VendorPage({ params }: Params) {
             <h2 className="text-lg font-bold text-ink">
               Listings <span className="text-muted">({listings.length})</span>
             </h2>
-            <span className="text-xs text-muted">{inStock} in stock</span>
+            <span className="text-sm text-muted">{inStock} in stock</span>
           </div>
-          <div className="surface overflow-hidden rounded-2xl">
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[720px] text-left">
-                <thead>
-                  <tr className="border-b border-line text-xs uppercase tracking-[0.1em] text-muted">
-                    <th className="px-4 py-3 font-semibold">Miner</th>
-                    <th className="px-4 py-3 font-semibold">Algorithm</th>
-                    <th className="px-4 py-3 font-semibold">Condition</th>
-                    <th className="px-4 py-3 font-semibold">Availability</th>
-                    <th className="px-4 py-3 text-right font-semibold">Price</th>
-                    <th className="px-4 py-3" />
-                  </tr>
-                </thead>
-                <tbody>
-                  {listings.map(({ offer, miner }) => (
-                    <tr key={offer.id} className="border-b border-line/60 last:border-0 hover:bg-panel-soft">
-                      <td className="px-4 py-3">
-                        <Link href={`/miners/${miner.slug}`} className="flex items-center gap-3">
-                          <MinerGlyph manufacturer={miner.manufacturer} algorithm={miner.algorithm} cooling={miner.cooling} size="sm" />
-                          <span>
-                            <span className="block text-sm font-semibold text-ink hover:text-accent">{miner.model}</span>
-                            <span className="block text-sm text-muted">
-                              {miner.manufacturer} · {formatHashrate(miner.hashrate, miner.unit)}
-                            </span>
-                          </span>
-                        </Link>
-                      </td>
-                      <td className="px-4 py-3 text-xs text-muted">{miner.algorithm}</td>
-                      <td className="px-4 py-3 text-xs text-muted">{offer.condition}</td>
-                      <td
-                        className={`px-4 py-3 text-xs font-semibold ${
-                          offer.availability === "In stock" ? "text-accent" : offer.availability === "Pre-order" ? "text-amber" : "text-muted"
-                        }`}
-                      >
-                        {offer.availability}
-                      </td>
-                      <td className="px-4 py-3 text-right text-sm font-bold tabular-nums text-ink">
-                        {formatUsd(offer.price + offer.shipping, 0)}
-                      </td>
-                      <td className="px-4 py-3 text-right">
-                        <Link href={`/miners/${miner.slug}#offers`} className="inline-flex items-center gap-1 text-xs font-semibold text-aqua hover:text-accent">
-                          Compare <ArrowUpRight className="h-3.5 w-3.5" />
-                        </Link>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              {listings.length === 0 ? (
-                <p className="px-4 py-10 text-center text-sm text-muted">This seller hasn&apos;t listed any miners yet.</p>
-              ) : null}
+          {listings.length ? (
+            <VendorListingsTable listings={listings} />
+          ) : (
+            <div className="surface rounded-2xl px-4 py-10 text-center text-base text-muted">
+              This seller hasn&apos;t listed any miners yet.
             </div>
-          </div>
+          )}
           {vendor.sample ? (
             <p className="mt-2 text-sm text-muted/70">This is a sample listing shown until real sellers join. Its prices are placeholders.</p>
           ) : (

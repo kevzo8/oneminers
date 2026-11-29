@@ -1,26 +1,19 @@
+/* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import { BadgeCheck, ChevronRight, Handshake } from "lucide-react";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import type { Cooling, VendorTier } from "@/lib/catalog";
+import { COUNTRIES } from "@/components/portal/countries";
 
-const COUNTRY_NAMES: Record<string, string> = {
-  US: "United States",
-  HK: "Hong Kong",
-  DE: "Germany",
-  CN: "China",
-  AE: "United Arab Emirates",
-  GB: "United Kingdom",
-  PH: "Philippines",
-  CZ: "Czechia",
-};
+const COUNTRY_NAMES: Record<string, string> = Object.fromEntries(COUNTRIES);
 import type { Algorithm } from "@/lib/economics";
 
 export function PageShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="relative overflow-x-clip">
       <SiteHeader />
-      <main className="pt-24 pb-20">{children}</main>
+      <main className="pt-36 pb-20">{children}</main>
       <SiteFooter />
     </div>
   );
@@ -28,7 +21,7 @@ export function PageShell({ children }: { children: React.ReactNode }) {
 
 export function Breadcrumbs({ items }: { items: { label: string; href?: string }[] }) {
   return (
-    <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1 text-xs text-muted">
+    <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1 text-sm text-muted">
       {items.map((item, index) => (
         <span key={item.label} className="inline-flex items-center gap-1">
           {index > 0 ? <ChevronRight className="h-3 w-3 opacity-50" /> : null}
@@ -128,7 +121,7 @@ const TIER_STYLES: Record<VendorTier, string> = {
 export function TierBadge({ tier }: { tier: VendorTier }) {
   if (tier === "Free") return null;
   return (
-    <span className={`rounded-full border px-2 py-0.5 text-xs font-bold uppercase tracking-[0.12em] ${TIER_STYLES[tier]}`}>
+    <span className={`rounded-full border px-2 py-0.5 text-sm font-bold uppercase tracking-[0.12em] ${TIER_STYLES[tier]}`}>
       {tier}
     </span>
   );
@@ -138,16 +131,16 @@ export function VerifiedBadge({ verified, partner }: { verified: boolean; partne
   return (
     <span className="inline-flex items-center gap-1.5">
       {verified ? (
-        <span className="inline-flex items-center gap-1 text-xs font-semibold text-accent" title="Company registration checked">
-          <BadgeCheck className="h-3.5 w-3.5" />
+        <span className="inline-flex items-center gap-1 text-sm font-semibold text-accent" title="Company registration checked">
+          <BadgeCheck className="h-4 w-4" />
           Verified
         </span>
       ) : (
-        <span className="text-xs font-medium text-muted">Unverified</span>
+        <span className="text-sm font-medium text-muted">Unverified</span>
       )}
       {partner ? (
-        <span className="inline-flex items-center gap-1 text-xs font-semibold text-aqua" title="Verified partner link">
-          <Handshake className="h-3.5 w-3.5" />
+        <span className="inline-flex items-center gap-1 text-sm font-semibold text-aqua" title="Verified partner link">
+          <Handshake className="h-4 w-4" />
           Partner
         </span>
       ) : null}
@@ -155,14 +148,27 @@ export function VerifiedBadge({ verified, partner }: { verified: boolean; partne
   );
 }
 
-/** Country badge. Uses a code pill rather than emoji flags, which Windows doesn't render. */
+export function countryName(code: string) {
+  return COUNTRY_NAMES[code] ?? code;
+}
+
 export function Flag({ code, label }: { code: string; label?: string }) {
+  const valid = /^[A-Z]{2}$/.test(code) && code !== "ZZ";
   return (
-    <span className="inline-flex items-center gap-1.5 text-xs text-muted" title={COUNTRY_NAMES[code] ?? code}>
-      <span className="rounded border border-line bg-panel-soft px-1 py-px font-mono text-xs font-bold tracking-wider text-ink">
-        {code}
-      </span>
-      {label && label !== code ? label : null}
+    <span className="inline-flex items-center gap-2 text-sm text-muted" title={countryName(code)}>
+      {valid ? (
+        <img
+          src={`https://flagcdn.com/w20/${code.toLowerCase()}.png`}
+          alt=""
+          width={24}
+          height={16}
+          loading="lazy"
+          className="h-4 w-6 shrink-0 rounded-sm object-cover ring-1 ring-black/10"
+        />
+      ) : (
+        <span className="rounded border border-line bg-panel-soft px-1.5 py-0.5 font-mono text-xs font-bold text-ink">{code}</span>
+      )}
+      <span>{label && label !== code ? label : code}</span>
     </span>
   );
 }

@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Move } from "lucide-react";
 import { HOSTING_SITES, type HostingSite } from "@/lib/hosting";
 import { WORLD_DOTS } from "@/lib/worldDots";
+import { Flag } from "./ui";
 
 const RAD = Math.PI / 180;
 const CX = 280;
@@ -86,7 +87,7 @@ const MERIDIAN_PATHS: [number, number][][] = MERIDIANS.map((lon) =>
   Array.from({ length: 37 }, (_, index) => [-90 + index * 5, lon] as [number, number])
 );
 
-export default function HostingGlobe() {
+export default function HostingGlobe({ showLegend = true }: { showLegend?: boolean }) {
   const uid = useId().replace(/:/g, "");
   const rotationRef = useRef(24);
   const tiltRef = useRef(12);
@@ -253,26 +254,29 @@ export default function HostingGlobe() {
           {labels.map((label) => (
             <g key={label.id}>
               <circle cx={label.x - 3} cy={label.y - 9} r={11} fill={p.sphereDark} opacity={Number((label.opacity * 0.75).toFixed(2))} />
-              <text x={label.x} y={label.y} fill={label.color} fontSize={10} fontWeight={800} opacity={Number(label.opacity.toFixed(2))}>
+              <text x={label.x} y={label.y} fill={label.color} fontSize={12} fontWeight={800} opacity={Number(label.opacity.toFixed(2))}>
                 {label.text}
               </text>
             </g>
           ))}
         </svg>
-        <div className="mt-1 flex items-center justify-center gap-1.5 text-xs text-muted">
-          <Move className="h-3 w-3" /> Drag to spin and tilt the globe
+        <div className="mt-1 flex items-center justify-center gap-1.5 text-sm text-muted">
+          <Move className="h-4 w-4" /> Drag to spin and tilt the globe
         </div>
       </div>
 
-      <div className="mt-4 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
-        {HOSTING_SITES.map((site, index) => (
-          <div key={site.id} className="flex items-center gap-1.5 rounded-lg border border-line bg-panel-soft px-2 py-1.5 text-xs">
-            <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: index === 0 ? p.accent : p.aqua }} />
-            <span className="truncate text-muted">{site.name}</span>
-            <span className="ml-auto shrink-0 font-semibold tabular-nums text-ink">{(site.rate * 100).toFixed(1)}¢</span>
-          </div>
-        ))}
-      </div>
+      {showLegend ? (
+        <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {HOSTING_SITES.map((site) => (
+            <div key={site.id} className="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-line bg-panel-soft px-3 py-2 text-sm">
+              <span className="flex min-w-0 items-center text-muted">
+                <Flag code={site.countryCode} label={site.name} />
+              </span>
+              <span className="shrink-0 font-semibold tabular-nums text-ink">{(site.rate * 100).toFixed(1)}¢</span>
+            </div>
+          ))}
+        </div>
+      ) : null}
     </div>
   );
 }

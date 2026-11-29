@@ -7,7 +7,7 @@ import { action, internalAction } from "./_generated/server";
 import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 
-const TARGET_HOST = "oneminers.com";
+const TARGET_HOST = "minerpicks.com";
 const MAX_BYTES = 2_000_000;
 const MAX_REDIRECTS = 3;
 
@@ -97,7 +97,7 @@ async function check(rawUrl: string): Promise<{ status: "found" | "missing" | "e
         }
       });
 
-    if (links.length === 0) return { status: "missing", nofollow: false, url: url.toString(), message: "No link to oneminers.com found on that page." };
+    if (links.length === 0) return { status: "missing", nofollow: false, url: url.toString(), message: "No link to minerpicks.com found on that page." };
     return { status: "found", nofollow: links.every((link) => /\b(nofollow|sponsored|ugc)\b/.test(link.rel)), url: url.toString() };
   } catch (err) {
     const message = err instanceof Error && !err.name.includes("Abort") ? err.message : "The page took too long to respond.";
@@ -105,7 +105,7 @@ async function check(rawUrl: string): Promise<{ status: "found" | "missing" | "e
   }
 }
 
-/** A seller checks the page on their site that links to oneminers.com. The result is saved server-side. */
+/** A seller checks the page on their site that links to minerpicks.com. The result is saved server-side. */
 export const checkMine = action({
   args: { url: v.string() },
   handler: async (ctx, { url }) => {

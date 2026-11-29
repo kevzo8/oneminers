@@ -5,11 +5,12 @@ import { ArrowUpRight, LogIn, Menu, X } from "lucide-react";
 import { navLinks } from "@/lib/data";
 import { BRAND } from "@/lib/brand";
 import HeaderSettings from "@/components/directory/HeaderSettings";
+import GlobalSearch from "@/components/directory/GlobalSearch";
 
 function Brand() {
   return (
     <a href="/" className="group flex items-center gap-2.5">
-      <span className="relative grid h-9 w-9 place-items-center rounded-xl border border-line bg-panel-soft">
+      <span className="relative grid h-11 w-11 place-items-center rounded-xl border border-line bg-panel-soft">
         <svg viewBox="0 0 512 512" className="h-6 w-6" fill="none" aria-hidden="true">
           <path fill="var(--color-accent)" d="M355.621,157.335c66.788,66.788,112.393,144.29,134.835,220.392
             c23.099-96.551-3.012-202.476-78.357-277.82C336.423,24.23,229.894-1.79,133,21.846C209.817,44.05,288.182,89.894,355.621,157.335z" />
@@ -58,7 +59,7 @@ function Brand() {
             c0.175-0.873,0.268-1.745,0.268-2.631c0-0.873-0.094-1.76-0.268-2.618C225.986,333.491,225.731,332.644,225.395,331.839z" />
         </svg>
       </span>
-      <span className="text-sm font-bold tracking-[0.18em] text-ink">
+      <span className="text-lg font-extrabold tracking-[0.2em] text-ink sm:text-xl">
         {BRAND.logo[0]}<span className="text-accent">{BRAND.logo[1]}</span>
       </span>
     </a>
@@ -89,44 +90,46 @@ export default function SiteHeader() {
         scrolled ? "border-b border-line bg-bg/80 backdrop-blur-xl" : "border-b border-transparent"
       }`}
     >
-      <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-5 sm:px-8">
-        <Brand />
-
-        <nav className="hidden items-center gap-0.5 xl:flex" aria-label="Main">
-          {navLinks.map((link) =>
-            link.href === "/vendor-portal" ? (
-              <a
-                key={link.href}
-                href={link.href}
-                className="ml-0.5 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-accent/35 bg-accent/10 px-2.5 py-1.5 text-sm font-semibold text-accent transition-colors hover:bg-accent/20"
-              >
-                <LogIn className="h-4 w-4" />
-                {link.label}
-              </a>
-            ) : (
-              <a
-                key={link.href}
-                href={link.href}
-                className="whitespace-nowrap rounded-full px-2 py-2 text-sm font-medium text-muted transition-colors hover:bg-panel-soft hover:text-ink"
-              >
-                {link.label}
-              </a>
-            )
-          )}
-        </nav>
-
-        <div className="hidden items-center gap-2 md:flex">
-          <HeaderSettings />
-          <a href="/sell" className="btn-primary whitespace-nowrap px-3 py-2 text-sm">
-            Sell miners
-            <ArrowUpRight className="h-4 w-4" />
+      <div className="hidden border-b border-line/60 bg-bg/60 lg:block">
+        <div className="mx-auto flex h-12 w-full max-w-7xl items-center justify-end gap-5 px-5 sm:px-8">
+          <div className="shrink-0">
+            <HeaderSettings />
+          </div>
+          <a
+            href="/vendor-portal"
+            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-accent/35 bg-accent/10 px-3.5 py-2 text-sm font-semibold text-accent transition-colors hover:bg-accent/20"
+          >
+            <LogIn className="h-4 w-4" /> Seller Portal
           </a>
         </div>
+      </div>
+
+      <div className="mx-auto flex h-20 w-full max-w-7xl items-center gap-3 px-5 sm:px-8">
+        <Brand />
+
+        <GlobalSearch className="hidden w-64 shrink-0 md:block lg:w-80" />
+
+        <nav className="hidden items-center gap-0.5 lg:ml-auto lg:flex" aria-label="Main">
+          {navLinks.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              className="whitespace-nowrap rounded-full px-2.5 py-2 text-sm font-medium text-muted transition-colors hover:bg-panel-soft hover:text-ink"
+            >
+              {link.label}
+            </a>
+          ))}
+        </nav>
+
+        <a href="/sell" className="btn-primary ml-auto hidden shrink-0 whitespace-nowrap px-4 py-2.5 text-sm lg:ml-3 md:inline-flex">
+          Sell miners
+          <ArrowUpRight className="h-4 w-4" />
+        </a>
 
         <button
           type="button"
           onClick={() => setOpen((value) => !value)}
-          className="grid h-10 w-10 place-items-center rounded-full border border-line bg-panel-soft text-ink xl:hidden"
+          className="grid h-10 w-10 place-items-center rounded-full border border-line bg-panel-soft text-ink lg:hidden"
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
         >
@@ -135,30 +138,26 @@ export default function SiteHeader() {
       </div>
 
       {open ? (
-        <div className="border-t border-line bg-bg/95 px-5 pb-6 pt-4 backdrop-blur-xl xl:hidden">
-          <nav className="flex flex-col" aria-label="Mobile">
-            {navLinks.map((link) =>
-              link.href === "/vendor-portal" ? (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  onClick={() => setOpen(false)}
-                  className="mb-3 mt-2 inline-flex w-full items-center gap-2 rounded-full border border-accent/35 bg-accent/10 px-4 py-2.5 text-base font-semibold text-accent"
-                >
-                  <LogIn className="h-4 w-4" />
-                  {link.label}
-                </a>
-              ) : (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  onClick={() => setOpen(false)}
-                  className="border-b border-line/60 py-3 text-base font-medium text-ink"
-                >
-                  {link.label}
-                </a>
-              )
-            )}
+        <div className="border-t border-line bg-bg/95 px-5 pb-6 pt-4 backdrop-blur-xl lg:hidden">
+          <GlobalSearch />
+          <nav className="mt-3 flex flex-col" aria-label="Mobile">
+            {navLinks.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                onClick={() => setOpen(false)}
+                className="border-b border-line/60 py-3 text-base font-medium text-ink"
+              >
+                {link.label}
+              </a>
+            ))}
+            <a
+              href="/vendor-portal"
+              onClick={() => setOpen(false)}
+              className="mt-3 inline-flex w-full items-center gap-2 rounded-full border border-accent/35 bg-accent/10 px-4 py-2.5 text-base font-semibold text-accent"
+            >
+              <LogIn className="h-4 w-4" /> Seller Portal
+            </a>
           </nav>
           <div className="mt-4">
             <HeaderSettings />

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { BadgeCheck, BarChart3, Check, FileSpreadsheet, Handshake, Link2, MessageSquareQuote, Store } from "lucide-react";
 import Link from "next/link";
 import { Breadcrumbs, PageShell } from "@/components/directory/ui";
+import { PARTNER } from "@/lib/brand";
 
 export const metadata: Metadata = {
   title: "List your company: sell ASIC miners to qualified buyers",
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
 const steps = [
   { icon: Store, title: "Create your account", text: "Add your company details. It takes two minutes." },
   { icon: FileSpreadsheet, title: "Add listings", text: "Add models by hand or paste a CSV. They go live on the miner pages right away." },
-  { icon: Link2, title: "Add the partner link", text: "Within 14 days, link to our partner OneMiners from your site. The portal checks it for you." },
+  { icon: Link2, title: "Add the partner link", text: `Within 14 days, link to ${PARTNER.host} from your site. The portal checks it for you.` },
   { icon: BadgeCheck, title: "Get verified", text: "We check your company registration and add your Verified badge." },
 ];
 
@@ -31,7 +32,7 @@ const faqs = [
   },
   {
     q: "Why do you ask for a partner link?",
-    a: "The launch promo asks partners to link to OneMiners, our hosting partner, from their website, for example on a partners page. Add it within 14 days of signing up; the seller portal checks it automatically and keeps your listings public."
+    a: `The launch promo asks partners to link to ${PARTNER.host} from their website, for example on a partners page. Add it within 14 days of signing up; the seller portal checks it automatically and keeps your listings public.`
   },
   {
     q: "Who can list?",
@@ -47,8 +48,8 @@ const faqs = [
   },
 ];
 
-const snippet = `<a href="https://oneminers.com/?ref=partner">
-  OneMiners: ASIC hosting partner
+const snippet = `<a href="${PARTNER.url}/?ref=partner">
+  Trusted partner of ${PARTNER.name}
 </a>`;
 
 export default function SellPage() {

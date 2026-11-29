@@ -14,10 +14,7 @@ export default function Hero() {
         aria-hidden="true"
       />
 
-      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col gap-2 px-5 sm:px-8">
-        <div className="inline-flex w-fit items-center gap-1.5 rounded-full border border-accent/25 bg-accent/[0.07] px-2.5 py-1 text-sm font-semibold text-accent">
-          <Activity className="h-4 w-4" /> Live ASIC directory · updated hourly
-        </div>
+      <div className="relative z-10 mx-auto mt-10 flex w-full max-w-7xl flex-col gap-2 px-5 sm:mt-14 sm:px-8">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
             <h1 className="text-2xl font-bold leading-tight tracking-[-0.03em] text-ink sm:text-4xl">
@@ -27,6 +24,9 @@ export default function Hero() {
               Every major ASIC ranked by daily profit after power and pool fees, with efficiency, best seller price and ROI. Set your
               electricity cost and the table updates.
             </p>
+            <div className="mt-3 inline-flex w-fit items-center gap-1.5 rounded-full border border-accent/25 bg-accent/[0.07] px-2.5 py-1 text-sm font-semibold text-accent">
+              <Activity className="h-4 w-4" /> Live ASIC directory · updated hourly
+            </div>
           </div>
           <a href="/miners" className="btn-ghost shrink-0 px-4 py-2.5 text-sm">
             Browse miners <ArrowUpRight className="h-4 w-4" />

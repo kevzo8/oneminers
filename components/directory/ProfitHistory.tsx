@@ -62,19 +62,23 @@ export default function ProfitHistory({ points, powerW }: { points: Point[]; pow
     );
   }
 
-  const width = 640;
-  const height = 180;
-  const pad = 8;
+  const width = 680;
+  const height = 230;
+  const pad = { top: 16, right: 16, bottom: 38, left: 58 };
+  const plotW = width - pad.left - pad.right;
+  const plotH = height - pad.top - pad.bottom;
   const values = series.map((p) => p.profit);
   const min = Math.min(0, ...values);
   const max = Math.max(0, ...values);
   const span = max - min || 1;
   const t0 = series[0].t;
   const t1 = series[series.length - 1].t;
-  const x = (t: number) => pad + ((t - t0) / (t1 - t0 || 1)) * (width - pad * 2);
-  const y = (v: number) => pad + (1 - (v - min) / span) * (height - pad * 2);
+  const x = (t: number) => pad.left + ((t - t0) / (t1 - t0 || 1)) * plotW;
+  const y = (v: number) => pad.top + (1 - (v - min) / span) * plotH;
   const path = series.map((p, i) => `${i ? "L" : "M"}${x(p.t).toFixed(1)},${y(p.profit).toFixed(1)}`).join(" ");
   const area = `${path} L${x(t1).toFixed(1)},${y(min).toFixed(1)} L${x(t0).toFixed(1)},${y(min).toFixed(1)} Z`;
+  const yTicks = Array.from(new Set([min, (min + max) / 2, max]));
+  const xTicks = [t0, t0 + (t1 - t0) / 2, t1];
   const active = hover !== null ? series[hover] : series[series.length - 1];
   const change = series[series.length - 1].profit - series[0].profit;
 
@@ -83,11 +87,11 @@ export default function ProfitHistory({ points, powerW }: { points: Point[]; pow
       {header}
       <div className="mt-3 flex items-baseline gap-3">
         <span className={`text-2xl font-bold tabular-nums ${active.profit >= 0 ? "text-accent" : "text-red-400"}`}>{money(active.profit)}</span>
-        <span className="text-xs text-muted">
+        <span className="text-sm text-muted">
           {new Date(active.t).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}
         </span>
         {hover === null ? (
-          <span className={`text-xs font-semibold ${change >= 0 ? "text-accent" : "text-red-400"}`}>
+          <span className={`text-sm font-semibold ${change >= 0 ? "text-accent" : "text-red-400"}`}>
             {change >= 0 ? "+" : ""}
             {money(change)} over this period
           </span>
@@ -95,12 +99,12 @@ export default function ProfitHistory({ points, powerW }: { points: Point[]; pow
       </div>
       <svg
         viewBox={`0 0 ${width} ${height}`}
-        className="mt-3 h-44 w-full"
+        className="mt-3 h-56 w-full"
         onMouseLeave={() => setHover(null)}
         onMouseMove={(event) => {
           const rect = event.currentTarget.getBoundingClientRect();
-          const ratio = (event.clientX - rect.left) / rect.width;
-          const target = t0 + ratio * (t1 - t0);
+          const px = ((event.clientX - rect.left) / rect.width) * width;
+          const target = t0 + ((px - pad.left) / plotW) * (t1 - t0);
           let best = 0;
           series.forEach((p, i) => {
             if (Math.abs(p.t - target) < Math.abs(series[best].t - target)) best = i;
@@ -116,10 +120,29 @@ export default function ProfitHistory({ points, powerW }: { points: Point[]; pow
             <stop offset="1" stopColor="#b9ff66" stopOpacity="0" />
           </linearGradient>
         </defs>
-        {min < 0 ? <line x1={pad} x2={width - pad} y1={y(0)} y2={y(0)} stroke="rgba(255,255,255,0.15)" strokeDasharray="4 4" /> : null}
+        {yTicks.map((tick) => (
+          <g key={tick}>
+            <line x1={pad.left} x2={width - pad.right} y1={y(tick)} y2={y(tick)} stroke="rgba(255,255,255,0.12)" strokeDasharray="4 4" />
+            <text x={pad.left - 8} y={y(tick) + 4} textAnchor="end" fontSize={12} fill="currentColor" opacity={0.7}>
+              {money(tick, 0)}
+            </text>
+          </g>
+        ))}
+        {xTicks.map((tick) => (
+          <text key={tick} x={x(tick)} y={height - 14} textAnchor={tick === t0 ? "start" : tick === t1 ? "end" : "middle"} fontSize={12} fill="currentColor" opacity={0.7}>
+            {new Date(tick).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+          </text>
+        ))}
+        <text x={14} y={height / 2} transform={`rotate(-90 14 ${height / 2})`} textAnchor="middle" fontSize={12} fill="currentColor" opacity={0.75}>
+          Profit / day (USD)
+        </text>
+        <text x={(pad.left + width - pad.right) / 2} y={height - 2} textAnchor="middle" fontSize={12} fill="currentColor" opacity={0.75}>
+          Date
+        </text>
+        {min < 0 ? <line x1={pad.left} x2={width - pad.right} y1={y(0)} y2={y(0)} stroke="rgba(255,255,255,0.25)" strokeDasharray="4 4" /> : null}
         <path d={area} fill="url(#ph-fill)" />
         <path d={path} fill="none" stroke="#b9ff66" strokeWidth="2" strokeLinejoin="round" />
-        {hover !== null ? <circle cx={x(series[hover].t)} cy={y(series[hover].profit)} r="4" fill="#4de1ff" /> : null}
+        {hover !== null ? <circle cx={x(series[hover].t)} cy={y(series[hover].profit)} r="5" fill="#4de1ff" /> : null}
       </svg>
       <p className="mt-2 text-sm text-muted/70">
         Recorded hourly from live network data, recalculated at your ${settings.electricity.toFixed(3)}/kWh and {settings.poolFee}% pool fee.

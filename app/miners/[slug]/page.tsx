@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowUpRight, Building2, Cpu, Gauge, MessageSquareQuote, Plug, Server } from "lucide-react";
 import HostingCompare from "@/components/directory/HostingCompare";
+import MinerMediaGallery from "@/components/directory/MinerMedia";
 import { HeroSpecs } from "@/components/directory/MinerSpecs";
 import OffersTable from "@/components/directory/OffersTable";
 import ProfitHistory from "@/components/directory/ProfitHistory";
@@ -55,6 +56,9 @@ export default async function MinerPage({ params }: Params) {
   const history = await minerIncomeHistory(miner, market, 90);
   const top = revenues[0];
   const offers = offerRows(dir, miner.slug);
+  const media = dir.minerMedia.filter((item) => item.minerSlug === miner.slug);
+  const images = media.filter((item) => item.mediaType === "image");
+  const videos = media.filter((item) => item.mediaType === "video");
   const best = bestPrice(dir, miner.slug);
   const related = relatedMiners(dir, miner);
   const specs = getMinerSpecs(miner.slug);
@@ -132,36 +136,39 @@ export default async function MinerPage({ params }: Params) {
         <section className="grid items-start gap-6 lg:grid-cols-[1.1fr_1fr] [&>*]:min-w-0">
           <div className="flex flex-col gap-6">
             <div className="surface rounded-3xl p-6">
-            <HeroSpecs miner={miner} specs={specs} />
-            <div className="mt-5 flex flex-wrap items-center gap-2">
-              <span className="chip">{miner.algorithm}</span>
-              <span className="chip">{miner.cooling}</span>
-              {!specs?.releaseDate ? <span className="chip">{miner.release}</span> : null}
-              {top ? <CoinChip tag={top.tag} /> : null}
-            </div>
-            <div className="mt-4 flex items-start gap-3">
-              <MakerMark manufacturer={miner.manufacturer} size="lg" />
-              <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-                {miner.manufacturer} <span className="text-gradient">{miner.model}</span>
-                <span className="mt-1 block text-lg font-semibold text-muted">{hashrateLabel}</span>
-              </h1>
-            </div>
-            <div className="mt-4">
-              <ProfitHeadline powerW={miner.powerW} revenues={revenues} />
-            </div>
-            <div className="mt-5 grid grid-cols-3 gap-3">
-              {[
-                { icon: Cpu, label: "Hashrate", value: hashrateLabel },
-                { icon: Plug, label: "Power", value: `${miner.powerW.toLocaleString("en-US")} W` },
-                { icon: Gauge, label: "Efficiency", value: efficiency },
-              ].map((item) => (
-                <div key={item.label} className="rounded-xl border border-line bg-panel-soft p-3">
-                  <item.icon className="h-4 w-4 text-aqua" />
-                  <div className="mt-2 text-sm font-bold tabular-nums text-ink">{item.value}</div>
-                  <div className="text-xs uppercase tracking-[0.1em] text-muted">{item.label}</div>
-                </div>
-              ))}
-            </div>
+              <MinerMediaGallery media={images} fullName={fullName} hero />
+              <div className="flex items-start gap-3">
+                <MakerMark manufacturer={miner.manufacturer} size="lg" />
+                <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+                  {miner.manufacturer} <span className="text-gradient">{miner.model}</span>
+                  <span className="mt-1 block text-lg font-semibold text-muted">{hashrateLabel}</span>
+                </h1>
+              </div>
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                <span className="chip">{miner.algorithm}</span>
+                <span className="chip">{miner.cooling}</span>
+                {!specs?.releaseDate ? <span className="chip">{miner.release}</span> : null}
+                {top ? <CoinChip tag={top.tag} href={`/coins/${encodeURIComponent(top.id.toLowerCase())}`} /> : null}
+              </div>
+              <div className="mt-4">
+                <ProfitHeadline powerW={miner.powerW} revenues={revenues} />
+              </div>
+              <div className="mt-5 grid grid-cols-3 gap-3">
+                {[
+                  { icon: Cpu, label: "Hashrate", value: hashrateLabel },
+                  { icon: Plug, label: "Power", value: `${miner.powerW.toLocaleString("en-US")} W` },
+                  { icon: Gauge, label: "Efficiency", value: efficiency },
+                ].map((item) => (
+                  <div key={item.label} className="rounded-xl border border-line bg-panel-soft p-3">
+                    <item.icon className="h-4 w-4 text-aqua" />
+                    <div className="mt-2 text-sm font-bold tabular-nums text-ink">{item.value}</div>
+                    <div className="text-sm uppercase tracking-[0.1em] text-muted">{item.label}</div>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-5">
+                <HeroSpecs miner={miner} specs={specs} />
+              </div>
             </div>
 
             <div>
@@ -183,7 +190,7 @@ export default async function MinerPage({ params }: Params) {
                     },
                   ].map((item) => (
                     <div key={item.label} className="rounded-xl border border-line bg-panel-soft p-3">
-                      <dt className="text-xs font-semibold uppercase tracking-[0.1em] text-muted">{item.label}</dt>
+                      <dt className="text-sm font-semibold uppercase tracking-[0.1em] text-muted">{item.label}</dt>
                       <dd className="mt-1 text-sm font-bold tabular-nums text-ink">{item.value}</dd>
                     </div>
                   ))}
@@ -200,9 +207,9 @@ export default async function MinerPage({ params }: Params) {
             <div className="surface rounded-3xl p-6">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <div className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Best price</div>
+                  <div className="text-sm font-semibold uppercase tracking-[0.12em] text-muted">Best price</div>
                   <div className="mt-1 text-3xl font-bold tabular-nums text-ink">{best ? formatUsd(best, 0) : "—"}</div>
-                  <div className="mt-1 text-xs text-muted">
+                  <div className="mt-1 text-sm text-muted">
                     {offers.length} offer{offers.length === 1 ? "" : "s"} from {new Set(offers.map((o) => o.vendorSlug)).size} vendor{new Set(offers.map((o) => o.vendorSlug)).size === 1 ? "" : "s"}
                   </div>
                 </div>
@@ -230,6 +237,8 @@ export default async function MinerPage({ params }: Params) {
           </div>
         </section>
 
+        <MinerMediaGallery media={videos} fullName={fullName} />
+
         <ProfitHistory points={history} powerW={miner.powerW} />
 
         <section className="[&>*]:min-w-0">
@@ -241,9 +250,9 @@ export default async function MinerPage({ params }: Params) {
           <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
             <div>
               <h2 className="text-lg font-bold text-ink">Where to buy the {miner.model}</h2>
-              <p className="text-xs text-muted">Prices include shipping. ROI uses your power price.</p>
+              <p className="text-sm text-muted">Prices include shipping. ROI uses your power price.</p>
             </div>
-            <Link href="/sell" className="inline-flex items-center gap-1 text-xs font-semibold text-aqua hover:text-accent">
+            <Link href="/sell" className="inline-flex items-center gap-1 text-sm font-semibold text-aqua hover:text-accent">
               <Building2 className="h-3.5 w-3.5" />
               Sell this miner? List your company
             </Link>
@@ -261,7 +270,7 @@ export default async function MinerPage({ params }: Params) {
           <section id="hosting" className="scroll-mt-24">
             <div className="mb-3">
               <h2 className="text-lg font-bold text-ink">Host the {miner.model}</h2>
-              <p className="text-xs text-muted">Live profit at each listed hosting site, compared with your own power price.</p>
+              <p className="text-sm text-muted">Live profit at each listed hosting site, compared with your own power price.</p>
             </div>
             <HostingCompare
               fixedSlug={miner.slug}
@@ -279,7 +288,7 @@ export default async function MinerPage({ params }: Params) {
                   <summary className="cursor-pointer list-none text-sm font-semibold text-ink marker:hidden">
                     {faq.q}
                   </summary>
-                  <p className="mt-2 text-xs leading-relaxed text-muted">{faq.a}</p>
+                  <p className="mt-2 text-sm leading-relaxed text-muted">{faq.a}</p>
                 </details>
               ))}
             </div>
@@ -303,7 +312,7 @@ export default async function MinerPage({ params }: Params) {
                   <ArrowUpRight className="h-4 w-4 text-muted" />
                 </Link>
               ))}
-              {related.length === 0 ? <p className="text-xs text-muted">No other {miner.algorithm} miners listed yet.</p> : null}
+              {related.length === 0 ? <p className="text-sm text-muted">No other {miner.algorithm} miners listed yet.</p> : null}
             </div>
           </div>
         </section>

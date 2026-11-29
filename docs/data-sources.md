@@ -4,13 +4,14 @@ Last verified: **25 November 2026**. Owner: MinerPicks.
 
 This is the operating document for every piece of third-party data the site shows. It records what
 each source actually returns, what we are allowed to do with it, how we validate it, and what we
-refuse to publish. Read it before adding a feed or a spec field.
+refuse to publish. Read it before adding a feed or a spec field. For API keys, endpoints and
+contract-gated sources, see `docs/api-sources.md`.
 
 > **Current pipeline (live in code):** BackPoW is the primary source.
 > - `convex/backpow.ts` imports `hardwareIndex.json` daily (all ~624 ASIC models: hashrate and power per coin, market price ranges) and `coins-data/{id}.json` hourly (network hashrate, block time and reward, price, volume, 30-day history) into the `miners` and `coins` tables.
 > - Our 33 curated models keep their hand-verified specs; BackPoW adds coins and price ranges. Models BackPoW drops are hidden, not deleted.
 > - Coins with `no_market` price confidence, zero price or zero hashrate are excluded. Coins with under $100k of 24h volume, or where one miner would be over 5% of the network, are flagged and ranked last.
-> - CoinGecko refreshes prices for the 12 major coins every 10 minutes. WhatToMine is no longer called by the code; the sections below are kept as research notes.
+> - CoinGecko refreshes prices for the 12 major coins every 10 minutes. WhatToMine keyless JSON is stored as a cross-check snapshot in `externalSnapshots`; MiningNow and ASIC Miner Value connectors are ready when their private API URLs/keys are supplied.
 > - Attribution: "Network data and miner specs via BackPoW" in the site footer and on the miners and coins pages.
 
 ---
@@ -46,10 +47,12 @@ If a value cannot meet these rules, it does not ship.
 | **CoinMetrics community** | none | community limits | free community licence | BTC network hashrate history | Verified keyless |
 | **Blockchair** | none / free tier | free-tier limits | Blockchair terms | BTC/LTC chain stats cross-checks | Verified keyless |
 | **mempool.space** | none | rate-limited | free API | BTC network/height/fees | Already integrated |
-| **Frankfurter** | none | none | ECB data | USD→EUR/GBP/PHP FX | **Not integrated.** `/api/fx` currently derives rates from CoinGecko's BTC price in each currency; Frankfurter is the planned replacement |
+| **Frankfurter** | none | none | ECB data | USD→EUR/GBP/CNY/HKD/CAD/AUD/JPY FX | **Integrated in `/api/fx`**; CoinGecko covers PHP and AED |
 | **Shopify `products.json`** | none | vendor-dependent | vendor terms | live prices/stock for **oneminers.com only** (others 403/429/404) | **Unconfirmed:** returned a Cloudflare bot check (HTTP 403) when re-tested 25 Nov 2026; ask OneMiners for API access instead |
 
-**No public API — do not scrape:** ASICMinerValue, ASICProfit, MiningPoolStats.
+**First-party source:** AsicProfit is owned and operated by the same team as MinerPicks. Product images, JSON-LD product data, vendor listings, individual seller offers and video metadata from `asicprofit.com` are first-party data and may be synced into MinerPicks. Do not scrape other competitor sites: **ASICMinerValue, MiningPoolStats**.
+
+Official and influencer videos are discovered through the YouTube Data API v3 with a server-side `YOUTUBE_API_KEY` stored on the Convex deployment. Videos are embedded through YouTube's player; audio/video is never downloaded or rehosted.
 
 ### Measured coverage during initial curation (36 slugs at the time; the built-in catalog now contains 33)
 

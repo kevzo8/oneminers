@@ -23,6 +23,7 @@ export const GLOSSARY: Term[] = [
   { term: "Merged mining", definition: "Mining two coins with the same work at once. Scrypt miners commonly merge-mine Litecoin and Dogecoin through pools that pay both." },
   { term: "Mining pool", definition: "A group of miners combining hashrate to find blocks more often and share rewards in proportion to work submitted." },
   { term: "Nonce", definition: "The number miners change on each hashing attempt, looking for a block hash below the difficulty target." },
+  { term: "OneMiners", definition: "MinerPicks' hosting partner and a real seller in the directory. OneMiners sells ASIC miners and runs hosted sites in Nigeria, Norway, Georgia, Houston, West Texas, Dubai and Ethiopia, with published rates from 3.6¢/kWh. Hosted miners carry a 7-year warranty; shipped miners carry 12 months. It is a one-stop option for buying a machine and putting it to work without building your own site." },
   { term: "Payback (ROI)", definition: "How many days a miner takes to earn back its price at today's profit. Real payback is usually longer because difficulty tends to rise." },
   { term: "PDU", definition: "Power distribution unit: equipment that delivers power to many miners in a rack or container." },
   { term: "PPLNS", definition: "Pay-Per-Last-N-Shares: a pool payout method that pays based on shares before each block found. Income varies with the pool's luck." },

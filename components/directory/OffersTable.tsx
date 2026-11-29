@@ -1,18 +1,22 @@
 "use client";
 
+/* eslint-disable @next/next/no-img-element */
 import { useMoney } from "@/lib/useMoney";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ArrowUpRight, Clock, Info, Star } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, ArrowUpRight, Clock, Info, Star } from "lucide-react";
 import { dailyProfit, roiDays, type HashUnit } from "@/lib/economics";
 import { useMiningSettings } from "@/lib/useMiningSettings";
 import type { Offer, Vendor } from "@/lib/catalog";
 import SearchSelect from "./SearchSelect";
-import { Flag, TierBadge, VerifiedBadge } from "./ui";
+import { countryName, Flag, TierBadge, VerifiedBadge } from "./ui";
 
 export type OfferRow = Offer & {
+  imageUrl?: string;
   vendor: Pick<Vendor, "slug" | "name" | "tier" | "verified" | "partner" | "replyMinutes" | "rating" | "reviews" | "website" | "sample">;
 };
+
+type OfferSortKey = "shipsFrom" | "condition" | "price" | "perUnit" | "roi";
 
 const TIER_ORDER = { Gold: 0, Silver: 1, Bronze: 2, Free: 3 } as const;
 
@@ -47,6 +51,7 @@ export default function OffersTable({
   const [onlyInStock, setOnlyInStock] = useState(false);
   const [condition, setCondition] = useState<"All" | "New" | "Refurbished">("All");
   const [country, setCountry] = useState("All");
+  const [sort, setSort] = useState<{ key: OfferSortKey; dir: "asc" | "desc" }>({ key: "price", dir: "asc" });
   const countries = useMemo(() => Array.from(new Set(offers.map((offer) => offer.shipsFrom))).sort(), [offers]);
   const profit = dailyProfit(revenueUsd, powerW, settings).profit;
 
@@ -57,16 +62,44 @@ export default function OffersTable({
         (condition === "All" || offer.condition === condition) &&
         (country === "All" || offer.shipsFrom === country)
     );
+    const direction = sort.dir === "asc" ? 1 : -1;
     return [...list].sort((a, b) => {
-      const total = a.price + a.shipping - (b.price + b.shipping);
+      const totalA = a.price + a.shipping;
+      const totalB = b.price + b.shipping;
+      const roiA = roiDays(totalA, profit) ?? Number.POSITIVE_INFINITY;
+      const roiB = roiDays(totalB, profit) ?? Number.POSITIVE_INFINITY;
+      if (sort.key === "shipsFrom") return countryName(a.shipsFrom).localeCompare(countryName(b.shipsFrom)) * direction;
+      if (sort.key === "condition") return a.condition.localeCompare(b.condition) * direction;
+      if (sort.key === "perUnit") return (totalA / hashrate - totalB / hashrate) * direction;
+      if (sort.key === "roi") return (roiA - roiB) * direction;
       if (mode === "recommended") {
-        return TIER_ORDER[a.vendor.tier] - TIER_ORDER[b.vendor.tier] || total;
+        return TIER_ORDER[a.vendor.tier] - TIER_ORDER[b.vendor.tier] || (totalA - totalB) * direction;
       }
       const stockA = a.availability === "Out of stock" ? 1 : 0;
       const stockB = b.availability === "Out of stock" ? 1 : 0;
-      return stockA - stockB || total;
+      return stockA - stockB || (totalA - totalB) * direction;
     });
-  }, [offers, mode, onlyInStock, condition, country]);
+  }, [offers, mode, onlyInStock, condition, country, sort, hashrate, profit]);
+
+  function sortBy(key: OfferSortKey) {
+    setSort((current) => ({ key, dir: current.key === key && current.dir === "asc" ? "desc" : "asc" }));
+  }
+
+  function header(label: string, key: OfferSortKey, align: "left" | "right" = "right") {
+    const Icon = sort.key === key ? (sort.dir === "asc" ? ArrowUp : ArrowDown) : ArrowUpDown;
+    return (
+      <th className={`px-4 py-3 font-semibold ${align === "right" ? "text-right" : "text-left"}`}>
+        <button
+          type="button"
+          onClick={() => sortBy(key)}
+          className={`inline-flex items-center gap-1 text-sm uppercase tracking-[0.1em] hover:text-ink ${align === "right" ? "justify-end" : ""} ${sort.key === key ? "text-ink" : ""}`}
+        >
+          {label}
+          <Icon className={`h-4 w-4 ${sort.key === key ? "text-accent" : "opacity-40"}`} aria-hidden="true" />
+        </button>
+      </th>
+    );
+  }
 
   const perUnitLabel = unit.replace("/s", "");
 
@@ -103,13 +136,13 @@ export default function OffersTable({
           value={country}
           options={[
             { value: "All", label: "Ships from anywhere" },
-            ...countries.map((code) => ({ value: code, label: `Ships from ${code}` })),
+            ...countries.map((code) => ({ value: code, label: `Ships from ${countryName(code)}` })),
           ]}
           onChange={setCountry}
           label="Ships from"
           className="w-40"
         />
-        <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-muted">
+        <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-muted">
           <input
             type="checkbox"
             checked={onlyInStock}
@@ -125,14 +158,14 @@ export default function OffersTable({
         <div className="overflow-x-auto">
           <table className="w-full min-w-[860px] text-left">
             <thead>
-              <tr className="border-b border-line text-xs uppercase tracking-[0.1em] text-muted">
-                <th className="px-4 py-3 font-semibold">Vendor</th>
-                <th className="px-4 py-3 font-semibold">Ships from</th>
-                <th className="px-4 py-3 font-semibold">Condition</th>
-                <th className="px-4 py-3 font-semibold">Availability</th>
-                <th className="px-4 py-3 text-right font-semibold">Total price</th>
-                <th className="px-4 py-3 text-right font-semibold">$/{perUnitLabel}</th>
-                <th className="px-4 py-3 text-right font-semibold">ROI</th>
+              <tr className="border-b border-line text-muted">
+                <th className="px-4 py-3 text-left text-sm font-semibold">Vendor</th>
+                {header("Ships from", "shipsFrom", "left")}
+                {header("Condition", "condition", "left")}
+                <th className="px-4 py-3 text-left text-sm font-semibold">Availability</th>
+                {header("Total price", "price")}
+                {header(`$${perUnitLabel}`, "perUnit")}
+                {header("ROI", "roi")}
                 <th className="px-4 py-3" />
               </tr>
             </thead>
@@ -148,9 +181,9 @@ export default function OffersTable({
                           {row.vendor.name}
                         </Link>
                         <TierBadge tier={row.vendor.tier} />
-                        {row.vendor.sample ? <span className="rounded-full border border-line bg-panel-soft px-2 py-0.5 text-xs font-bold uppercase tracking-[0.12em] text-muted">Sample</span> : null}
+                        {row.vendor.sample ? <span className="rounded-full border border-line bg-panel-soft px-2 py-0.5 text-sm font-bold uppercase tracking-[0.12em] text-muted">Sample</span> : null}
                       </div>
-                      <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted">
+                      <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted">
                         <VerifiedBadge verified={row.vendor.verified} partner={row.vendor.partner} />
                         {row.vendor.reviews > 0 ? (
                           <span className="inline-flex items-center gap-0.5">
@@ -167,17 +200,19 @@ export default function OffersTable({
                       </div>
                     </td>
                     <td className="px-4 py-3">
-                      <Flag code={row.shipsFrom} />
+                      <Flag code={row.shipsFrom} label={countryName(row.shipsFrom)} />
                     </td>
-                    <td className="px-4 py-3 text-xs text-muted">
+                    <td className="px-4 py-3 text-sm text-muted">
                       {row.condition}
-                      <span className="block text-xs text-muted/70">
-                        {row.psuIncluded ? "PSU incl." : "No PSU"} · {row.warrantyMonths >= 12 ? `${Math.round(row.warrantyMonths / 12)}y` : `${row.warrantyMonths}m`} warranty
+                      <span className="block text-sm text-muted/70">
+                        {row.priceSource === "AsicProfit"
+                          ? "PSU/warranty not listed"
+                          : `${row.psuIncluded ? "PSU incl." : "No PSU"} · ${row.warrantyMonths >= 12 ? `${Math.round(row.warrantyMonths / 12)}y` : `${row.warrantyMonths}m`} warranty`}
                       </span>
                     </td>
                     <td className="px-4 py-3">
                       <span
-                        className={`text-xs font-semibold ${
+                        className={`text-sm font-semibold ${
                           row.availability === "In stock"
                             ? "text-accent"
                             : row.availability === "Pre-order"
@@ -187,24 +222,28 @@ export default function OffersTable({
                       >
                         {row.availability}
                       </span>
-                      <span className="block text-xs text-muted/70">
+                      <span className="block text-sm text-muted/70">
                         updated {updatedLabel(row.updatedAt)}
                       </span>
                     </td>
                     <td className="px-4 py-3 text-right">
                       <span className="text-sm font-bold tabular-nums text-ink">{money(total, 0)}</span>
-                      <span className="block text-xs text-muted/70">
-                        {row.shipping ? `incl. ${money(row.shipping, 0)} shipping` : "free shipping"}
+                      <span className="block text-sm text-muted/70">
+                        {row.shipping
+                          ? `incl. ${money(row.shipping, 0)} shipping`
+                          : row.priceSource === "AsicProfit"
+                            ? "shipping not listed"
+                            : "free shipping"}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-right text-xs tabular-nums text-muted">{money(total / hashrate, 2)}</td>
-                    <td className="px-4 py-3 text-right text-xs tabular-nums text-muted">{roi ? `${roi.toLocaleString("en-US")} d` : "Never"}</td>
+                    <td className="px-4 py-3 text-right text-sm tabular-nums text-muted">{money(total / hashrate, 2)}</td>
+                    <td className="px-4 py-3 text-right text-sm tabular-nums text-muted">{roi ? `${roi.toLocaleString("en-US")} d` : "Never"}</td>
                     <td className="px-4 py-3 text-right">
                       <a
                         href={shopHref(row)}
                         target={shopHref(row).startsWith("http") ? "_blank" : undefined}
                         rel={shopHref(row).startsWith("http") ? "noopener sponsored" : undefined}
-                        className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold ${
+                        className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-sm font-bold ${
                           row.availability === "Out of stock" ? "btn-ghost" : "btn-primary"
                         }`}
                       >

@@ -9,6 +9,27 @@ export const vCategory = v.union(v.literal("Industrial"), v.literal("Home"));
 export const vTier = v.union(v.literal("Gold"), v.literal("Silver"), v.literal("Bronze"), v.literal("Free"));
 export const vAvailability = v.union(v.literal("In stock"), v.literal("Pre-order"), v.literal("Out of stock"));
 export const vCondition = v.union(v.literal("New"), v.literal("Refurbished"));
+export const vMediaType = v.union(v.literal("image"), v.literal("video"));
+export const vSourceType = v.union(
+  v.literal("official"),
+  v.literal("influencer"),
+  v.literal("seller"),
+  v.literal("licensed"),
+  v.literal("first-party"),
+  v.literal("unknown")
+);
+export const vUsageStatus = v.union(
+  v.literal("candidate"),
+  v.literal("needs-license"),
+  v.literal("approved"),
+  v.literal("rejected")
+);
+export const vConsentStatus = v.union(
+  v.literal("unknown"),
+  v.literal("requested"),
+  v.literal("granted"),
+  v.literal("rejected")
+);
 
 export default defineSchema({
   // App users. Credentials and sessions live in the Convex Auth components.
@@ -85,12 +106,28 @@ export default defineSchema({
     // Listing plan: 6 months free, then $100/month, cancel anytime.
     trialEndsAt: v.optional(v.number()),
     canceled: v.optional(v.boolean()),
-    // Partner link to oneminers.com, checked server-side.
+    // Partner link to minerpicks.com, checked server-side.
     partnerLinkUrl: v.optional(v.string()),
     partnerLinkStatus: v.optional(v.union(v.literal("found"), v.literal("missing"), v.literal("error"))),
     partnerLinkNofollow: v.optional(v.boolean()),
     partnerLinkCheckedAt: v.optional(v.number()),
     partnerLinkMessage: v.optional(v.string()),
+    companyType: v.optional(v.string()),
+    logoUrl: v.optional(v.string()),
+    logoStorageId: v.optional(v.id("_storage")),
+    logoSourceUrl: v.optional(v.string()),
+    logoSourceType: v.optional(vSourceType),
+    logoLicense: v.optional(v.string()),
+    logoLicenseUrl: v.optional(v.string()),
+    logoAttribution: v.optional(v.string()),
+    logoAlt: v.optional(v.string()),
+    logoConsentStatus: v.optional(vConsentStatus),
+    logoUsageStatus: v.optional(vUsageStatus),
+    logoReviewedAt: v.optional(v.number()),
+    logoReviewedBy: v.optional(v.id("users")),
+    verifiedAt: v.optional(v.number()),
+    verificationMethod: v.optional(v.string()),
+    claimedAt: v.optional(v.number()),
     createdAt: v.number(),
   })
     .index("by_slug", ["slug"])
@@ -109,6 +146,12 @@ export default defineSchema({
     psuIncluded: v.boolean(),
     warrantyMonths: v.number(),
     updatedAt: v.number(),
+    priceCurrency: v.optional(v.string()),
+    priceSource: v.optional(v.string()),
+    offerUrl: v.optional(v.string()),
+    priceVerifiedAt: v.optional(v.number()),
+    priceExpiresAt: v.optional(v.number()),
+    notes: v.optional(v.string()),
   })
     .index("by_miner", ["minerSlug"])
     .index("by_vendor", ["vendorId"]),
@@ -153,4 +196,94 @@ export default defineSchema({
     content: v.string(),
     createdAt: v.number(),
   }).index("by_session", ["sessionId"]),
+
+  minerMedia: defineTable({
+    minerSlug: v.string(),
+    mediaType: vMediaType,
+    sourceType: vSourceType,
+    title: v.optional(v.string()),
+    sourceUrl: v.string(),
+    embedUrl: v.optional(v.string()),
+    directMediaUrl: v.optional(v.string()),
+    storageId: v.optional(v.id("_storage")),
+    thumbnailUrl: v.optional(v.string()),
+    creatorName: v.optional(v.string()),
+    creatorUrl: v.optional(v.string()),
+    publishedAt: v.optional(v.number()),
+    license: v.optional(v.string()),
+    licenseUrl: v.optional(v.string()),
+    attribution: v.optional(v.string()),
+    consentStatus: vConsentStatus,
+    usageStatus: vUsageStatus,
+    changesMade: v.optional(v.string()),
+    altText: v.optional(v.string()),
+    caption: v.optional(v.string()),
+    modelMatchEvidence: v.optional(v.string()),
+    retrievedAt: v.number(),
+    reviewedAt: v.optional(v.number()),
+    reviewedBy: v.optional(v.id("users")),
+    createdBy: v.optional(v.id("users")),
+  })
+    .index("by_miner", ["minerSlug"])
+    .index("by_status", ["usageStatus"])
+    .index("by_miner_status", ["minerSlug", "usageStatus"]),
+
+  vendorClaims: defineTable({
+    vendorId: v.id("vendors"),
+    claimantUserId: v.id("users"),
+    claimantName: v.string(),
+    claimantEmail: v.string(),
+    claimantRole: v.string(),
+    companyName: v.string(),
+    companyWebsite: v.string(),
+    companyCountry: v.optional(v.string()),
+    evidenceType: v.union(
+      v.literal("email"),
+      v.literal("domain"),
+      v.literal("registry"),
+      v.literal("letter"),
+      v.literal("other")
+    ),
+    evidenceUrl: v.optional(v.string()),
+    evidenceStorageId: v.optional(v.id("_storage")),
+    evidenceNotes: v.optional(v.string()),
+    verificationStatus: v.union(v.literal("pending"), v.literal("verified"), v.literal("rejected")),
+    createdAt: v.number(),
+    reviewedAt: v.optional(v.number()),
+    reviewedBy: v.optional(v.id("users")),
+    rejectionReason: v.optional(v.string()),
+    verificationMethod: v.optional(v.string()),
+  })
+    .index("by_vendor", ["vendorId"])
+    .index("by_claimant", ["claimantUserId"])
+    .index("by_status", ["verificationStatus"]),
+
+  asicProfitPages: defineTable({
+    url: v.string(),
+    lastmod: v.string(),
+    pageHash: v.optional(v.string()),
+    minerSlug: v.optional(v.string()),
+    title: v.optional(v.string()),
+    imageUrl: v.optional(v.string()),
+    hashrate: v.optional(v.number()),
+    unit: v.optional(v.string()),
+    powerW: v.optional(v.number()),
+    lowPrice: v.optional(v.number()),
+    highPrice: v.optional(v.number()),
+    offerCount: v.optional(v.number()),
+    availability: v.optional(v.string()),
+    offersLoaded: v.optional(v.boolean()),
+    syncedAt: v.number(),
+  })
+    .index("by_url", ["url"])
+    .index("by_miner", ["minerSlug"]),
+
+  externalSnapshots: defineTable({
+    source: v.string(),
+    dataset: v.string(),
+    data: v.any(),
+    retrievedAt: v.number(),
+  })
+    .index("by_source", ["source"])
+    .index("by_source_dataset", ["source", "dataset"]),
 });

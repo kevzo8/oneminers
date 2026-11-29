@@ -50,7 +50,7 @@ export function MakerMark({
       />
       <span
         className="relative font-black tracking-tight"
-        style={{ color: mark.from, fontSize: size === "lg" ? 13 : size === "sm" ? 8 : 9 }}
+        style={{ color: mark.from, fontSize: size === "lg" ? 15 : size === "sm" ? 10 : 11 }}
       >
         {mark.short}
       </span>

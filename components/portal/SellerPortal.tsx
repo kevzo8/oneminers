@@ -6,6 +6,7 @@ import { useAction, useConvexAuth, useMutation, useQuery } from "convex/react";
 import { useAuthActions } from "@convex-dev/auth/react";
 import {
   AlertTriangle,
+  Building2,
   CheckCircle2,
   Clock,
   ExternalLink,
@@ -26,12 +27,15 @@ import type { Doc, Id } from "@/convex/_generated/dataModel";
 import SignInPanel from "./SignInPanel";
 import SearchSelect from "../directory/SearchSelect";
 import PartnerBadgeCard from "../directory/PartnerBadgeCard";
+import { PARTNER } from "@/lib/brand";
+import { Flag } from "../directory/ui";
 import { COUNTRIES } from "./countries";
 
 import ModelPicker, { ModelSpecs, type PortalMiner } from "./ModelPicker";
 
 export type { PortalMiner };
 
+type ClaimableVendor = { slug: string; name: string; countryCode: string };
 type Stock = "In stock" | "Pre-order" | "Out of stock";
 type Condition = "New" | "Refurbished";
 
@@ -57,9 +61,11 @@ function errorText(err: unknown) {
 
 export default function SellerPortal({
   miners,
+  vendors,
   initialMode,
 }: {
   miners: PortalMiner[];
+  vendors: ClaimableVendor[];
   initialMode?: "signIn" | "signUp";
 }) {
   const { isLoading, isAuthenticated } = useConvexAuth();
@@ -101,10 +107,10 @@ export default function SellerPortal({
     );
   }
 
-  return <SignedIn miners={miners} />;
+  return <SignedIn miners={miners} vendors={vendors} />;
 }
 
-function SignedIn({ miners }: { miners: PortalMiner[] }) {
+function SignedIn({ miners, vendors }: { miners: PortalMiner[]; vendors: ClaimableVendor[] }) {
   const me = useQuery(api.users.me);
   const data = useQuery(api.seller.myVendor);
   const { signOut } = useAuthActions();
@@ -142,6 +148,9 @@ function SignedIn({ miners }: { miners: PortalMiner[] }) {
           <div className="mt-6">
             <CompanyForm />
           </div>
+          <div className="mt-6">
+            <ClaimVendorCard vendors={vendors} />
+          </div>
         </div>
         {me ? <p className="text-center text-xs text-muted/50">Account ID {me._id}</p> : null}
       </div>
@@ -154,6 +163,132 @@ function SignedIn({ miners }: { miners: PortalMiner[] }) {
       <Dashboard vendor={data.vendor} offers={data.offers} miners={miners} />
       {me ? <p className="text-center text-xs text-muted/50">Account ID {me._id}</p> : null}
     </div>
+  );
+}
+
+function ClaimVendorCard({ vendors }: { vendors: ClaimableVendor[] }) {
+  const requestClaim = useMutation(api.claims.requestClaim);
+  const [form, setForm] = useState({
+    vendorId: "",
+    claimantName: "",
+    claimantEmail: "",
+    claimantRole: "",
+    companyName: "",
+    companyWebsite: "",
+    countryCode: "",
+    evidenceType: "domain" as "email" | "domain" | "registry" | "letter" | "other",
+    evidenceUrl: "",
+    evidenceNotes: "",
+  });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [done, setDone] = useState(false);
+
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    setDone(false);
+    try {
+      await requestClaim({
+        vendorSlug: form.vendorId,
+        claimantName: form.claimantName,
+        claimantEmail: form.claimantEmail,
+        claimantRole: form.claimantRole,
+        companyName: form.companyName,
+        companyWebsite: form.companyWebsite,
+        companyCountry: COUNTRIES.find(([code]) => code === form.countryCode)?.[1],
+        evidenceType: form.evidenceType,
+        evidenceUrl: form.evidenceUrl,
+        evidenceNotes: form.evidenceNotes,
+      });
+      setDone(true);
+    } catch (err) {
+      setError(errorText(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const text = (key: keyof typeof form, label: string, type = "text") => (
+    <label className="block">
+      <span className="text-xs font-semibold uppercase tracking-[0.1em] text-muted">{label}</span>
+      <input type={type} value={String(form[key])} onChange={(event) => setForm({ ...form, [key]: event.target.value })} className="input mt-1.5" />
+    </label>
+  );
+
+  return (
+    <form onSubmit={submit} className="surface-strong space-y-4 rounded-3xl p-6">
+      <div className="flex items-center gap-2">
+        <Building2 className="h-4 w-4 text-aqua" />
+        <h2 className="text-lg font-bold text-ink">Claim an existing company</h2>
+      </div>
+      <p className="text-sm text-muted">
+        Already listed? Send ownership evidence. We verify the claim before transferring the profile so you can manage its listings.
+      </p>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="block">
+          <span className="text-xs font-semibold uppercase tracking-[0.1em] text-muted">Listed company</span>
+          <SearchSelect
+            value={form.vendorId}
+            options={[{ value: "", label: "Choose…" }, ...vendors.map((vendor) => ({ value: vendor.slug, label: vendor.name }))]}
+            onChange={(value) => {
+              const vendor = vendors.find((item) => item.slug === value);
+              setForm({
+                ...form,
+                vendorId: value,
+                companyName: vendor?.name ?? form.companyName,
+                countryCode: vendor?.countryCode ?? form.countryCode,
+              });
+            }}
+            label="Listed company"
+            className="mt-1.5 w-full"
+          />
+        </div>
+        {text("claimantName", "Your name")}
+        {text("claimantEmail", "Work email", "email")}
+        {text("claimantRole", "Your role")}
+        {text("companyName", "Company name")}
+        {text("companyWebsite", "Company website", "url")}
+        <div className="block">
+          <span className="text-xs font-semibold uppercase tracking-[0.1em] text-muted">Country</span>
+          <SearchSelect
+            value={form.countryCode}
+            options={[{ value: "", label: "Choose…" }, ...COUNTRIES.map(([code, name]) => ({ value: code, label: name }))]}
+            onChange={(value) => setForm({ ...form, countryCode: value })}
+            label="Country"
+            className="mt-1.5 w-full"
+          />
+        </div>
+        <div className="block">
+          <span className="text-xs font-semibold uppercase tracking-[0.1em] text-muted">Evidence type</span>
+          <SearchSelect
+            value={form.evidenceType}
+            options={["domain", "email", "registry", "letter", "other"] as const}
+            onChange={(value) => setForm({ ...form, evidenceType: value })}
+            label="Evidence type"
+            className="mt-1.5 w-full"
+          />
+        </div>
+        {text("evidenceUrl", "Evidence URL (optional)", "url")}
+      </div>
+      <label className="block">
+        <span className="text-xs font-semibold uppercase tracking-[0.1em] text-muted">Verification notes</span>
+        <textarea
+          value={form.evidenceNotes}
+          onChange={(event) => setForm({ ...form, evidenceNotes: event.target.value })}
+          rows={3}
+          maxLength={1200}
+          className="input mt-1.5 resize-none"
+          placeholder="How can we confirm you represent this company?"
+        />
+      </label>
+      {error ? <p className="text-xs text-red-300">{error}</p> : null}
+      {done ? <p className="text-xs text-accent">Claim submitted. An admin will review it before ownership changes.</p> : null}
+      <button type="submit" disabled={busy || !form.vendorId} className="btn-primary px-5 py-2.5 text-sm disabled:opacity-60">
+        {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />} Submit claim
+      </button>
+    </form>
   );
 }
 
@@ -276,7 +411,7 @@ function Dashboard({ vendor, offers, miners }: { vendor: Doc<"vendors">; offers:
   const steps = [
     { done: true, label: "Company profile created" },
     { done: offers.length > 0, label: "Listings added (they go live right away)" },
-    { done: linkOk, label: linkOk ? "Partner link verified" : `Partner link to oneminers.com: ${graceLeft} days left to add it` },
+    { done: linkOk, label: linkOk ? "Partner link verified" : `Partner link to ${PARTNER.host}: ${graceLeft} days left to add it` },
     { done: vendor.verified, label: "Verified badge (after our company check)" },
   ];
 
@@ -295,9 +430,9 @@ function Dashboard({ vendor, offers, miners }: { vendor: Doc<"vendors">; offers:
             </span>
             {vendor.verified ? <span className="text-sm font-semibold text-accent">✓ Verified</span> : null}
           </div>
-          <p className="text-xs text-muted">
-            {vendor.country} · {vendor.website}
-          </p>
+          <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted">
+            <Flag code={vendor.countryCode} label={vendor.country} /> · <span>{vendor.website}</span>
+          </div>
         </div>
         <div className="flex gap-2">
           {live ? (
@@ -428,7 +563,7 @@ function PartnerLinkCard({ vendor }: { vendor: Doc<"vendors"> }) {
         <div className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Partner link</div>
       </div>
       <p className="mt-2 text-sm text-muted">
-        Add a link to <code className="text-aqua">https://oneminers.com</code> on your site (e.g. a partners page), then check it here.
+        Add a link to <code className="text-aqua">{PARTNER.url}</code> on your site (e.g. a partners page), then check it here.
       </p>
       <div className="mt-3 flex gap-2">
         <input value={url} onChange={(event) => setUrl(event.target.value)} placeholder="https://yoursite.com/partners" className="input" />

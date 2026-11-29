@@ -6,23 +6,41 @@ import { useMiningSettings } from "@/lib/useMiningSettings";
 import SearchSelect from "./SearchSelect";
 import ThemeToggle from "./ThemeToggle";
 
-/** Global currency and electricity controls in the header; every table on the site follows them. */
+const CURRENCY_LABELS: Record<string, string> = {
+  USD: "US Dollar",
+  EUR: "Euro",
+  GBP: "British Pound",
+  PHP: "Philippine Peso",
+  CNY: "Chinese Yuan",
+  HKD: "Hong Kong Dollar",
+  AED: "UAE Dirham",
+  CAD: "Canadian Dollar",
+  AUD: "Australian Dollar",
+  JPY: "Japanese Yen",
+};
+
 export default function HeaderSettings() {
   const [settings, update] = useMiningSettings();
   const step = (delta: number) => update({ electricity: Math.max(0, Math.round((settings.electricity + delta) * 1000) / 1000) });
+  const currency = settings.currency ?? "USD";
+  const currencySymbol =
+    new Intl.NumberFormat("en-US", { style: "currency", currency })
+      .formatToParts(0)
+      .find((part) => part.type === "currency")?.value ?? currency;
 
   return (
     <div className="flex items-center gap-1.5">
       <SearchSelect<string>
-        value={settings.currency ?? "USD"}
-        options={CURRENCIES}
-        onChange={(currency) => update({ currency })}
+        value={currency}
+        options={CURRENCIES.map((code) => ({ value: code, label: `${code} · ${CURRENCY_LABELS[code] ?? code}` }))}
+        onChange={(next) => update({ currency: next })}
         label="Currency"
-        className="w-16"
+        displayLabel={currency}
+        className="w-20"
       />
       <div className="flex items-center rounded-full border border-line bg-panel-soft pl-2.5">
           <Zap className="h-4 w-4 text-amber" aria-hidden="true" />
-          <span className="ml-1 text-sm text-muted">$</span>
+          <span className="ml-1 text-sm text-muted">{currencySymbol}</span>
         <input
           type="number"
           min={0}

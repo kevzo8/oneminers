@@ -42,12 +42,18 @@ export default async function VendorPortalPage({
     }))
     .sort((a, b) => a.name.localeCompare(b.name));
 
+  const vendors = dir.vendors.map((vendor) => ({
+    slug: vendor.slug,
+    name: vendor.name,
+    countryCode: vendor.countryCode,
+  }));
+
   return (
     <PageShell>
       <div className="mx-auto w-full max-w-7xl space-y-6 px-5 sm:px-8">
         <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Seller portal" }]} />
         <ConvexAuthClient>
-          <SellerPortal miners={miners} initialMode={initialMode} />
+          <SellerPortal miners={miners} vendors={vendors} initialMode={initialMode} />
         </ConvexAuthClient>
       </div>
     </PageShell>

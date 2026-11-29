@@ -1,5 +1,6 @@
 "use client";
 
+/* eslint-disable @next/next/no-img-element */
 import { useMoney } from "@/lib/useMoney";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
@@ -38,6 +39,7 @@ export type MinerRow = {
   coinTags: string[];
   bestPrice: number | null;
   offerCount: number;
+  imageUrl?: string;
 };
 
 type SortKey = "model" | "release" | "hashrate" | "power" | "coin" | "price" | "roi" | "profit";
@@ -119,17 +121,18 @@ function Pill({
   );
 }
 
-export function CoinChip({ tag }: { tag: string }) {
+export function CoinChip({ tag, size = 24, href }: { tag: string; size?: number; href?: string }) {
   const color = COIN_COLORS[tag] ?? coinColor(tag);
-  return (
+  const content = (
     <span
       className="inline-flex items-center rounded-full border p-1"
       style={{ borderColor: `${color}55`, background: `${color}1a` }}
     >
-      <CoinIcon tag={tag} size={18} label={tag} />
+      <CoinIcon tag={tag} size={size} label={tag} />
       <span className="sr-only">{tag}</span>
     </span>
   );
+  return href ? <Link href={href} className="inline-flex shrink-0 hover:opacity-80" aria-label={`View ${tag} coin page`}>{content}</Link> : content;
 }
 
 /** Price per rated hash unit, e.g. $18/TH or $12/kSol. */
@@ -322,7 +325,7 @@ export default function MinerExplorer({
           <button
             type="button"
             onClick={() => setFiltersOpen((value) => !value)}
-            className={`btn-ghost shrink-0 px-2.5 py-1.5 text-xs ${activeFilterCount ? "border-accent/40 text-accent" : ""}`}
+            className={`btn-ghost shrink-0 px-2.5 py-1.5 text-sm ${activeFilterCount ? "border-accent/40 text-accent" : ""}`}
             aria-expanded={filtersOpen}
           >
             <SlidersHorizontal className="h-4 w-4" />
@@ -386,14 +389,14 @@ export default function MinerExplorer({
             <button
               type="button"
               onClick={() => setWatchOnly((value) => !value)}
-              className={`btn-ghost w-full py-1.5 text-xs ${watchOnly ? "border-accent/40 text-accent" : ""}`}
+              className={`btn-ghost w-full py-1.5 text-sm ${watchOnly ? "border-accent/40 text-accent" : ""}`}
             >
               <Star className={`h-4 w-4 ${watchOnly ? "fill-current" : ""}`} /> Watchlist ({watchlist.length})
             </button>
           </div>
 
           <div className="hidden flex-wrap items-center gap-1 sm:flex">
-            <span className="mr-1 text-xs font-bold uppercase tracking-[0.12em] text-muted">Coin</span>
+            <span className="mr-1 text-sm font-bold uppercase tracking-[0.12em] text-muted">Coin</span>
             <Pill active={coin.length === 0} onClick={() => setCoin([])}>
               All
             </Pill>
@@ -429,7 +432,7 @@ export default function MinerExplorer({
               allLabel="All makers"
               className="w-36"
             />
-            <span className="ml-3 mr-1 text-xs font-bold uppercase tracking-[0.12em] text-muted">Cooling</span>
+            <span className="ml-3 mr-1 text-sm font-bold uppercase tracking-[0.12em] text-muted">Cooling</span>
             <Pill active={cooling.length === 0} onClick={() => setCooling([])}>
               All
             </Pill>
@@ -438,7 +441,7 @@ export default function MinerExplorer({
                 {value} <span className="text-muted/70">({counts.cool.get(value) ?? 0})</span>
               </Pill>
             ))}
-            <span className="ml-3 mr-1 text-xs font-bold uppercase tracking-[0.12em] text-muted">Type</span>
+            <span className="ml-3 mr-1 text-sm font-bold uppercase tracking-[0.12em] text-muted">Type</span>
             <Pill active={category.length === 0} onClick={() => setCategory([])}>
               All
             </Pill>
@@ -503,7 +506,13 @@ export default function MinerExplorer({
                   </td>
                   <td className="px-5 py-3.5">
                     <Link href={`/miners/${row.slug}`} className="flex items-center gap-3">
-                      <MakerMark manufacturer={row.manufacturer} size="sm" />
+                      {row.imageUrl ? (
+                        <span className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-lg border border-line bg-white/[0.95]">
+                          <img src={row.imageUrl} alt="" className="h-full w-full object-contain p-1" loading="lazy" />
+                        </span>
+                      ) : (
+                        <MakerMark manufacturer={row.manufacturer} size="sm" />
+                      )}
                       <span>
                         <span className="block text-lg font-semibold text-ink transition-colors group-hover:text-accent">
                           {row.model}
@@ -528,11 +537,11 @@ export default function MinerExplorer({
                   <td className="px-5 py-3.5">
                     {row.topCoin ? (
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <CoinStack tags={row.coinTags.length ? row.coinTags : [row.topCoin.tag]} size={22} max={2} />
+                        <CoinStack tags={row.coinTags.length ? row.coinTags : [row.topCoin.tag]} size={24} max={2} />
                         <span className="sr-only">{row.topCoin.tag}</span>
                         {row.topCoin.caution ? (
                           <span
-                            className="rounded border border-amber/30 bg-amber/10 px-1.5 py-0.5 text-xs font-bold uppercase text-amber"
+                            className="rounded border border-amber/30 bg-amber/10 px-1.5 py-0.5 text-sm font-bold uppercase text-amber"
                             title={row.topCoin.caution === "dominant" ? "This miner would be more than 5% of the coin's network, so this income isn't realistic." : "This coin trades under $100k a day, so mined coins may be hard to sell at this price."}
                           >
                             {row.topCoin.caution === "dominant" ? "Network too small" : "Low liquidity"}
@@ -573,13 +582,13 @@ export default function MinerExplorer({
               type="button"
               disabled={safePage === 0}
               onClick={() => setPage(Math.max(0, safePage - 1))}
-              className="btn-ghost px-3 py-2 text-xs disabled:opacity-40"
+              className="btn-ghost px-3 py-2 text-sm disabled:opacity-40"
             >
               <ArrowLeft className="h-4 w-4" /> Previous
             </button>
             {pageList(totalPages, safePage + 1).map((entry, index) =>
               entry === "…" ? (
-                <span key={`gap-${index}`} className="px-1 text-xs text-muted">
+                <span key={`gap-${index}`} className="px-1 text-sm text-muted">
                   …
                 </span>
               ) : (
@@ -587,7 +596,7 @@ export default function MinerExplorer({
                   key={entry}
                   type="button"
                   onClick={() => setPage(entry - 1)}
-                  className={`grid h-8 min-w-[2rem] place-items-center rounded-lg border px-2 text-xs transition-colors ${
+                  className={`grid h-8 min-w-[2rem] place-items-center rounded-lg border px-2 text-sm transition-colors ${
                     entry - 1 === safePage
                       ? "border-accent/40 bg-accent/15 text-accent"
                       : "border-line bg-panel-soft text-muted hover:text-ink"
@@ -602,7 +611,7 @@ export default function MinerExplorer({
               type="button"
               disabled={safePage >= totalPages - 1}
               onClick={() => setPage(Math.min(totalPages - 1, safePage + 1))}
-              className="btn-ghost px-3 py-2 text-xs disabled:opacity-40"
+              className="btn-ghost px-3 py-2 text-sm disabled:opacity-40"
             >
               Next <ArrowRight className="h-4 w-4" />
             </button>

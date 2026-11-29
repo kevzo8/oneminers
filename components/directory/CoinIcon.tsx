@@ -3,7 +3,7 @@ import { coinColor, coinIcon } from "@/lib/coinIcons";
 
 export function CoinIcon({
   tag,
-  size = 14,
+  size = 18,
   className = "",
   label,
 }: {
@@ -60,7 +60,7 @@ export function CoinIcon({
         borderColor: `${color}66`,
         background: `${color}1f`,
         color,
-        fontSize: Math.max(8, Math.round(size * 0.4)),
+        fontSize: Math.max(10, Math.round(size * 0.42)),
       }}
     >
       {letters.toUpperCase()}
@@ -69,7 +69,7 @@ export function CoinIcon({
 }
 
 /** Overlapping coin logos for a miner that can mine several coins. */
-export function CoinStack({ tags, size = 18, max = 3 }: { tags: string[]; size?: number; max?: number }) {
+export function CoinStack({ tags, size = 24, max = 3 }: { tags: string[]; size?: number; max?: number }) {
   const unique = Array.from(new Set(tags)).slice(0, max);
   if (!unique.length) return null;
   const name = unique.join(" + ");

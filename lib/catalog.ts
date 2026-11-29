@@ -116,6 +116,9 @@ export type Vendor = {
   website: string;
   about: string;
   sample: boolean;
+  logoUrl?: string;
+  companyType?: string;
+  verifiedAt?: number;
 };
 
 export const VENDORS: Vendor[] = [
@@ -274,6 +277,12 @@ export type Offer = {
   warrantyMonths: number;
   /** Epoch ms of the vendor's last update. */
   updatedAt: number;
+  priceCurrency?: string;
+  priceSource?: string;
+  offerUrl?: string;
+  priceVerifiedAt?: number;
+  priceExpiresAt?: number;
+  notes?: string;
 };
 
 const SEED_TIME = Date.UTC(2026, 10, 25, 0, 0, 0);

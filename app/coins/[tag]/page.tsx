@@ -10,7 +10,7 @@ import { getMarket } from "@/lib/market";
 import { formatNethash, formatPrice } from "@/lib/format";
 import { compactUsd, getCoinMarkets } from "@/lib/coinMarkets";
 import CoinConverter from "@/components/directory/CoinConverter";
-import Sparkline from "@/components/directory/Sparkline";
+import PriceHistoryChart, { type PricePoint } from "@/components/directory/PriceHistoryChart";
 
 export const revalidate = 600;
 
@@ -52,6 +52,19 @@ export default async function CoinPage({ params }: Params) {
     },
   ];
 
+  const sparkline = markets[coin.tag]?.sparkline ?? [];
+  const priceWindow = 7 * 86_400_000;
+  const end = Date.now();
+  const pricePoints: PricePoint[] = sparkline.length > 1
+    ? sparkline.map((priceUsd, index) => ({
+        t: end - priceWindow + (index / (sparkline.length - 1)) * priceWindow,
+        priceUsd,
+      }))
+    : coin.history
+        .map((point) => ({ t: Date.parse(point.date), priceUsd: point.priceUsd }))
+        .filter((point) => Number.isFinite(point.t) && Number.isFinite(point.priceUsd) && point.priceUsd > 0)
+        .sort((a, b) => a.t - b.t);
+
   return (
     <PageShell>
       <div className="mx-auto w-full max-w-7xl space-y-6 px-5 sm:px-8">
@@ -80,7 +93,7 @@ export default async function CoinPage({ params }: Params) {
           <div className="surface rounded-2xl p-5">
             <div className="text-xs font-semibold uppercase tracking-[0.1em] text-muted">Price history</div>
             <div className="mt-3">
-              <Sparkline values={markets[coin.tag]?.sparkline ?? coin.history.map((point) => point.priceUsd)} width={560} height={120} />
+              <PriceHistoryChart points={pricePoints} tag={coin.tag} />
             </div>
           </div>
           <CoinConverter tag={coin.tag} priceUsd={coin.priceUsd} />

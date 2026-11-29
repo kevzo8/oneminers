@@ -30,7 +30,7 @@ Database, auth, scheduled jobs and seller flows for MinerPicks. The frontend rea
 ## Scheduled jobs (`crons.ts`)
 
 - Hourly `market.takeSnapshot` — builds our own price, hashrate, reward and block-time history.
-- Weekly `partnerLink.recheckAll` — verifies sellers still link to `oneminers.com`.
+- Weekly `partnerLink.recheckAll` — verifies sellers still link to `minerpicks.com`.
 
 ## Commands
 

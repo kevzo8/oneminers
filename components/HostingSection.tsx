@@ -24,7 +24,7 @@ export default async function HostingSection({ fixedSlug }: { fixedSlug?: string
               by {HOSTING_PROVIDER} ({HOSTING_SITES.length} locations, {TOTAL_HOSTING_MW} MW) against your own power price.
             </p>
           </div>
-          <div className="grid gap-2 text-xs text-muted sm:grid-cols-3 lg:max-w-md lg:grid-cols-1">
+          <div className="grid gap-2 text-sm text-muted sm:grid-cols-3 lg:max-w-md lg:grid-cols-1">
             {[
               { icon: ShieldCheck, text: "Provider warranty on hosted miners" },
               { icon: Wrench, text: "Installed, monitored and repaired on site" },

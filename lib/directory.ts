@@ -3,6 +3,7 @@
 
 import { cache } from "react";
 import { MINERS, OFFERS, VENDORS, type MinerModel, type Offer, type Vendor } from "./catalog";
+import type { MinerMedia } from "./media";
 import { DEFAULT_SETTINGS, dailyProfit, hashrateToHs, minerRevenues, type Algorithm, type MarketSnapshot } from "./economics";
 import type { MinerRow } from "@/components/directory/MinerExplorer";
 import type { OfferRow } from "@/components/directory/OffersTable";
@@ -11,6 +12,7 @@ export type Directory = {
   miners: MinerModel[];
   vendors: Vendor[];
   offers: Offer[];
+  minerMedia: MinerMedia[];
   source: "database" | "built-in";
 };
 
@@ -20,10 +22,10 @@ function allowSamples() {
 }
 
 export function builtInDirectory(): Directory {
-  if (allowSamples()) return { miners: MINERS, vendors: VENDORS, offers: OFFERS, source: "built-in" };
+  if (allowSamples()) return { miners: MINERS, vendors: VENDORS, offers: OFFERS, minerMedia: [], source: "built-in" };
   // Outside development the fallback carries real data only: every built-in offer is a generated
   // placeholder price (including OneMiners'), so none of them may be shown.
-  return { miners: MINERS, vendors: VENDORS.filter((vendor) => !vendor.sample), offers: [], source: "built-in" };
+  return { miners: MINERS, vendors: VENDORS.filter((vendor) => !vendor.sample), offers: [], minerMedia: [], source: "built-in" };
 }
 
 /** Vendors created by QA or seeding runs must never reach the public directory. */
@@ -49,6 +51,7 @@ export const loadDirectory = cache(async (): Promise<Directory> => {
       miners: data.miners,
       vendors,
       offers: data.offers.filter((offer) => visibleVendors.has(offer.vendorSlug)),
+      minerMedia: (data.minerMedia ?? []) as MinerMedia[],
       source: "database",
     };
   } catch (err) {
@@ -168,9 +171,14 @@ export function revenuesFor(miner: MinerModel, market: MarketSnapshot) {
   return minerRevenues(miner, market);
 }
 
+export function minerImageUrl(dir: Directory, slug: string) {
+  return dir.minerMedia.find((item) => item.minerSlug === slug && item.mediaType === "image" && item.url)?.url;
+}
+
 export function toRow(dir: Directory, miner: MinerModel, market: MarketSnapshot): MinerRow {
   const revenues = revenuesFor(miner, market);
   const top = revenues[0];
+  const image = dir.minerMedia.find((item) => item.minerSlug === miner.slug && item.mediaType === "image" && item.url);
   return {
     slug: miner.slug,
     manufacturer: miner.manufacturer,
@@ -186,6 +194,7 @@ export function toRow(dir: Directory, miner: MinerModel, market: MarketSnapshot)
     coinTags: revenues.filter((revenue) => !revenue.caution).slice(0, 4).map((revenue) => revenue.tag),
     bestPrice: bestPrice(dir, miner.slug),
     offerCount: offersForMiner(dir, miner.slug).length,
+    imageUrl: image?.url,
   };
 }
 
@@ -225,8 +234,19 @@ export function offerRows(dir: Directory, slug: string): OfferRow[] {
     const vendor = getVendor(dir, offer.vendorSlug);
     if (!vendor) return [];
     const { slug: vSlug, name, tier, verified, partner, replyMinutes, rating, reviews, website, sample } = vendor;
-    return [{ ...offer, vendor: { slug: vSlug, name, tier, verified, partner, replyMinutes, rating, reviews, website, sample } }];
+    return [{ ...offer, imageUrl: minerImageUrl(dir, offer.minerSlug), vendor: { slug: vSlug, name, tier, verified, partner, replyMinutes, rating, reviews, website, sample } }];
   });
+}
+
+export async function externalSourceSummary() {
+  const url = process.env.NEXT_PUBLIC_CONVEX_URL;
+  if (!url) return [];
+  try {
+    const [{ ConvexHttpClient }, { api }] = await Promise.all([import("convex/browser"), import("@/convex/_generated/api")]);
+    return await new ConvexHttpClient(url).query(api.externalSources.summary, {});
+  } catch {
+    return [];
+  }
 }
 
 export function relatedMiners(dir: Directory, miner: MinerModel, count = 4) {

@@ -10,7 +10,10 @@ import type { Doc } from "@/convex/_generated/dataModel";
 import type { Algorithm, HashUnit } from "@/lib/economics";
 import type { Category, Cooling } from "@/lib/catalog";
 import SignInPanel from "./SignInPanel";
+import ClaimsSection from "./ClaimsSection";
+import MediaSection from "./MediaSection";
 import SearchSelect from "../directory/SearchSelect";
+import { Flag } from "../directory/ui";
 import { downloadCsv, parseCsv, toCsv } from "@/lib/csv";
 
 type Tier = "Gold" | "Silver" | "Bronze" | "Free";
@@ -125,6 +128,10 @@ function Admin() {
       <LeadsSection />
 
       <MinersSection miners={data.miners} />
+
+      <MediaSection miners={data.miners} vendors={data.vendors} />
+
+      <ClaimsSection />
     </div>
   );
 }
@@ -361,8 +368,8 @@ function VendorRow({ vendor }: { vendor: VendorRowData }) {
         <div className="text-sm font-semibold text-ink">
           {vendor.name} {vendor.sample ? <span className="ml-1 text-xs font-bold text-muted">SAMPLE</span> : null}
         </div>
-        <div className="text-sm text-muted">
-          {vendor.countryCode} ·{" "}
+        <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted">
+          <Flag code={vendor.countryCode} label={vendor.country} /> ·{" "}
           {vendor.website.startsWith("http") ? (
             <a href={vendor.website} target="_blank" rel="noopener noreferrer" className="underline hover:text-ink">
               {vendor.website.replace(/^https?:\/\//, "")}

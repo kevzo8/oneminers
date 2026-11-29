@@ -9,7 +9,10 @@
     "typecheck": "tsc --noEmit",
     "convex:dev": "convex dev",
     "convex:deploy": "convex deploy",
-    "codegen": "convex codegen"
+    "codegen": "convex codegen",
+    "asicprofit:sync": "convex run asicprofit:sync",
+    "youtube:sync": "convex run youtube:sync",
+    "sources:sync": "convex run externalSources:syncAll"
   },
   "dependencies": {
     "@convex-dev/auth": "^2.1.0",

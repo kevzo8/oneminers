@@ -11,7 +11,7 @@ This is the single reference for the brand, palette, typography, component langu
 | Tagline | ASIC miner profitability, prices and hosting |
 | Description | Live profitability for every major ASIC miner, prices from sellers, and hosting rates. Compare miners, find the best price and see what each one earns. |
 | Domain variable | `NEXT_PUBLIC_SITE_URL` (`lib/site.ts`) |
-| Partner | OneMiners — `https://oneminers.com` |
+| Partner badge | Trusted partner of MinerPicks — links to `https://minerpicks.com` |
 | Persona | Fast, technical, honest, data-first. No hype, no price promises. |
 
 The wordmark is rendered as text, not an image, in the header and footer (`components/SiteHeader.tsx`, `components/SiteFooter.tsx`). The symbol mark is used for favicons and social avatars.
@@ -116,11 +116,11 @@ These are the visual building blocks. Reuse them instead of restyling raw HTML.
 | `Breadcrumbs` | Section navigation on sub-pages |
 | `TierBadge` | Gold/Silver/Bronze vendor tier |
 | `VerifiedBadge` | Verified / partner markers |
-| `Flag` | Country code pill — deliberately not emoji flags |
+| `Flag` | Real country flag image from FlagCDN with location label |
 | `MakerMark` | Official manufacturer favicon or generated monogram tile |
 | `CoinIcon` / `CoinStack` | Coin logos and overlapping multi-coin stacks |
 | `RiskDisclaimer` | Informational-only / high-risk footer note under data tables |
-| `PartnerBadgeCard` | “Trusted partner of OneMiners” preview and copyable HTML |
+| `PartnerBadgeCard` | “Trusted partner of MinerPicks” preview and copyable HTML |
 
 ## 6. Logo and symbol usage
 
@@ -148,6 +148,9 @@ Rendered as `MINER` + `PICKS` in Inter, bold, wide tracking (`tracking-[0.18em]`
 | --- | --- | --- |
 | Coin logos | `public/coins/` (41 files) | 19 CC0 SVGs from `cryptocurrency-icons@0.18.1`; 22 project logos via CoinGecko. Unknown tickers get monogram fallbacks. |
 | Manufacturer icons | `public/logos/manufacturers/` (33 files) | Favicons from curated official domains. Trademarks remain with owners; identification use only. |
+| Company logos | Convex `vendors.logoStorageId` / `logoUrl` | Seller-provided or licensed; public only when `logoUsageStatus="approved"`. |
+| Miner product images | Convex `minerMedia` storage URLs | Exact-model product photos; public only when `usageStatus="approved"`. |
+| Miner videos | `minerMedia` embed URLs | Official and influencer/independent embeds kept in separate page sections. |
 | Generated marks | `lib/makerMarks.ts`, `components/directory/MakerMark.tsx` | Brand-coloured initials for brands without a trustworthy icon. |
 | Abstract miner glyph | `components/directory/ui.tsx` | Used where no product photo exists; coloured by manufacturer, not a product image. |
 | UI icons | `lucide-react` | Consistent 1.5–2px stroke; use `h-3.5`, `h-4`, `h-5` sizes. |
@@ -155,7 +158,7 @@ Rendered as `MINER` + `PICKS` in Inter, bold, wide tracking (`tracking-[0.18em]`
 | Hosting globe land dots | `lib/worldDots.ts` | Natural Earth land outlines via `world-atlas` (public domain), sampled to a 4° dot grid. |
 | Partner badge | `components/directory/PartnerBadgeCard.tsx` | Self-contained dofollow HTML snippet for sellers. |
 
-There are **no product photos**. Any future imagery must be licensed and attributed; do not lift manufacturer or competitor photos.
+Product photos and company logos are supported through the admin-reviewed media pipeline. Exact-model product images from first-party AsicProfit are approved automatically by the sync; other images must be licensed or seller-attested, exact-model matched where relevant, attributed, and approved before they become public. Do not lift manufacturer or competitor photos without permission.
 
 ## 8. Motion
 

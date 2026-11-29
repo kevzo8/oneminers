@@ -10,5 +10,5 @@ export const BRAND = {
     "Live profitability for every major ASIC miner, prices from sellers, and hosting rates. Compare miners, find the best price and see what each one earns.",
 };
 
-// Partner sellers link to this site as part of the listing promo (Michal's backlink requirement).
-export const PARTNER = { name: "OneMiners", url: "https://oneminers.com", host: "oneminers.com" };
+// Partner sellers link to MinerPicks as part of the listing promo.
+export const PARTNER = { name: "MinerPicks", url: "https://minerpicks.com", host: "minerpicks.com" };

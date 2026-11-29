@@ -26,13 +26,18 @@ export default function NetworkHistory({ points }: { points: NetworkPoint[] }) {
   const min = Math.min(...values);
   const max = Math.max(...values);
   const span = max - min || 1;
-  const w = 720;
-  const h = 200;
+  const w = 760;
+  const h = 240;
+  const pad = { top: 16, right: 16, bottom: 40, left: 92 };
+  const plotW = w - pad.left - pad.right;
+  const plotH = h - pad.top - pad.bottom;
   const t0 = points[0].t;
   const t1 = points[points.length - 1].t;
-  const x = (t: number) => 8 + ((t - t0) / (t1 - t0 || 1)) * (w - 16);
-  const y = (v: number) => 8 + (1 - (v - min) / span) * (h - 16);
+  const x = (t: number) => pad.left + ((t - t0) / (t1 - t0 || 1)) * plotW;
+  const y = (v: number) => pad.top + (1 - (v - min) / span) * plotH;
   const path = points.map((p, i) => `${i ? "L" : "M"}${x(p.t).toFixed(1)},${y(p[metric.key]).toFixed(1)}`).join(" ");
+  const yTicks = [min, min + span / 2, max];
+  const xTicks = [t0, t0 + (t1 - t0) / 2, t1];
   const last = values[values.length - 1];
   const change = ((last - values[0]) / (values[0] || 1)) * 100;
 
@@ -48,19 +53,34 @@ export default function NetworkHistory({ points }: { points: NetworkPoint[] }) {
         </div>
         <div className="text-sm">
           <span className="font-bold tabular-nums text-ink">{metric.format(last)}</span>
-          <span className={`ml-2 text-xs font-semibold ${change >= 0 ? "text-accent" : "text-red-400"}`}>
+          <span className={`ml-2 text-sm font-semibold ${change >= 0 ? "text-accent" : "text-red-400"}`}>
             {change >= 0 ? "+" : ""}
             {change.toFixed(2)}%
           </span>
         </div>
       </div>
-      <svg viewBox={`0 0 ${w} ${h}`} className="mt-3 h-52 w-full" role="img" aria-label={`${metric.label} over time`}>
+      <svg viewBox={`0 0 ${w} ${h}`} className="mt-3 h-60 w-full" role="img" aria-label={`${metric.label} over time`}>
+        {yTicks.map((tick) => (
+          <g key={tick}>
+            <line x1={pad.left} x2={w - pad.right} y1={y(tick)} y2={y(tick)} stroke="rgba(255,255,255,0.12)" strokeDasharray="4 4" />
+            <text x={pad.left - 8} y={y(tick) + 4} textAnchor="end" fontSize={12} fill="currentColor" opacity={0.7}>
+              {metric.format(tick)}
+            </text>
+          </g>
+        ))}
+        {xTicks.map((tick) => (
+          <text key={tick} x={x(tick)} y={h - 16} textAnchor={tick === t0 ? "start" : tick === t1 ? "end" : "middle"} fontSize={12} fill="currentColor" opacity={0.7}>
+            {new Date(tick).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+          </text>
+        ))}
+        <text x={18} y={h / 2} transform={`rotate(-90 18 ${h / 2})`} textAnchor="middle" fontSize={12} fill="currentColor" opacity={0.75}>
+          {metric.label}
+        </text>
+        <text x={(pad.left + w - pad.right) / 2} y={h - 2} textAnchor="middle" fontSize={12} fill="currentColor" opacity={0.75}>
+          Date
+        </text>
         <path d={path} fill="none" stroke="#4de1ff" strokeWidth="2" strokeLinejoin="round" />
       </svg>
-      <div className="flex justify-between text-xs text-muted">
-        <span>{new Date(t0).toLocaleDateString("en-US", { dateStyle: "medium" })}</span>
-        <span>{new Date(t1).toLocaleDateString("en-US", { dateStyle: "medium" })}</span>
-      </div>
     </div>
   );
 }

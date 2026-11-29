@@ -1,8 +1,9 @@
 "use client";
 
 import { useMoney } from "@/lib/useMoney";
+import Link from "next/link";
 import { useMemo, useState } from "react";
-import { Minus, Plus, Zap } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, Minus, Plus, Zap } from "lucide-react";
 import {
   breakEvenElectricity,
   dailyProfit,
@@ -113,7 +114,7 @@ export default function ProfitPanel({
       <div className="mt-4 overflow-x-auto">
         <table className="w-full min-w-[420px] text-sm">
           <thead>
-            <tr className="text-xs uppercase tracking-[0.1em] text-muted">
+            <tr className="text-sm uppercase tracking-[0.1em] text-muted">
               <th className="py-2 text-left font-semibold" />
               {PERIODS.map((period) => (
                 <th key={period.label} className="py-2 text-right font-semibold">
@@ -125,7 +126,7 @@ export default function ProfitPanel({
           <tbody>
             {lines.map((line) => (
               <tr key={line.label} className="border-t border-line/60">
-                <td className="py-2.5 text-xs text-muted">{line.label}</td>
+                <td className="py-2.5 text-sm text-muted">{line.label}</td>
                 {PERIODS.map((period) => (
                   <td key={period.label} className={`py-2.5 text-right tabular-nums ${line.tone}`}>
                     {money(line.value * period.days * quantity)}
@@ -134,7 +135,7 @@ export default function ProfitPanel({
               </tr>
             ))}
             <tr className="border-t border-line">
-              <td className="py-3 text-xs font-bold text-ink">Profit</td>
+              <td className="py-3 text-sm font-bold text-ink">Profit</td>
               {PERIODS.map((period) => {
                 const value = perUnit.profit * period.days * quantity;
                 return (
@@ -153,19 +154,19 @@ export default function ProfitPanel({
 
       <div className="mt-4 grid gap-3 sm:grid-cols-3">
         <div className="rounded-xl border border-line bg-panel-soft p-3">
-          <div className="text-xs font-semibold uppercase tracking-[0.1em] text-muted">Mined / day</div>
+          <div className="text-sm font-semibold uppercase tracking-[0.1em] text-muted">Mined / day</div>
           <div className="mt-1 text-sm font-bold tabular-nums text-ink">
             {formatCoins((revenue?.coinsPerDay ?? 0) * quantity)} {revenue?.merged ? "LTC + DOGE" : revenue?.tag}
           </div>
         </div>
         <div className="rounded-xl border border-line bg-panel-soft p-3">
-          <div className="flex items-center gap-1 text-xs font-semibold uppercase tracking-[0.1em] text-muted">
+          <div className="flex items-center gap-1 text-sm font-semibold uppercase tracking-[0.1em] text-muted">
             <Zap className="h-3 w-3 text-amber" /> Break-even power
           </div>
           <div className="mt-1 text-sm font-bold tabular-nums text-ink">${breakEven.toFixed(3)}/kWh</div>
         </div>
         <div className="rounded-xl border border-line bg-panel-soft p-3">
-          <div className="text-xs font-semibold uppercase tracking-[0.1em] text-muted">ROI at best price</div>
+          <div className="text-sm font-semibold uppercase tracking-[0.1em] text-muted">ROI at best price</div>
           <div className="mt-1 text-sm font-bold tabular-nums text-ink">{roi ? `${roi.toLocaleString("en-US")} days` : "Not profitable"}</div>
         </div>
       </div>
@@ -177,41 +178,76 @@ export default function ProfitPanel({
   );
 }
 
+type MineSortKey = "coin" | "mined" | "income" | "profit";
+
 export function MineableCoins({ powerW, revenues }: { powerW: number; revenues: CoinRevenue[] }) {
   const [settings] = useMiningSettings();
   const money = useMoney();
+  const [sort, setSort] = useState<{ key: MineSortKey; dir: "asc" | "desc" }>({ key: "profit", dir: "desc" });
+
+  const rows = useMemo(() => {
+    const values = revenues.slice(0, 10).map((row) => ({
+      row,
+      profit: dailyProfit(row.usdPerDay, powerW, settings).profit
+    }));
+    const direction = sort.dir === "asc" ? 1 : -1;
+    return values.sort((a, b) => {
+      if (sort.key === "coin") return a.row.name.localeCompare(b.row.name) * direction;
+      if (sort.key === "mined") return (a.row.coinsPerDay - b.row.coinsPerDay) * direction;
+      if (sort.key === "income") return (a.row.usdPerDay - b.row.usdPerDay) * direction;
+      return (a.profit - b.profit) * direction;
+    });
+  }, [revenues, powerW, settings, sort]);
+
+  function sortBy(key: MineSortKey) {
+    setSort((current) => ({ key, dir: current.key === key && current.dir === "desc" ? "asc" : "desc" }));
+  }
+
+  function header(label: string, key: MineSortKey, align: "left" | "right" = "right") {
+    const Icon = sort.key === key ? (sort.dir === "asc" ? ArrowUp : ArrowDown) : ArrowUpDown;
+    return (
+      <th className={`px-4 py-3 font-semibold ${align === "right" ? "text-right" : "text-left"}`}>
+        <button
+          type="button"
+          onClick={() => sortBy(key)}
+          className={`inline-flex items-center gap-1 text-sm uppercase tracking-[0.1em] hover:text-ink ${align === "right" ? "justify-end" : ""} ${sort.key === key ? "text-ink" : ""}`}
+        >
+          {label}
+          <Icon className={`h-4 w-4 ${sort.key === key ? "text-accent" : "opacity-40"}`} aria-hidden="true" />
+        </button>
+      </th>
+    );
+  }
+
   return (
     <div className="surface overflow-hidden rounded-2xl">
-      <table className="w-full text-sm">
+      <table className="w-full text-base">
         <thead>
-          <tr className="border-b border-line text-xs uppercase tracking-[0.1em] text-muted">
-            <th className="px-4 py-3 text-left font-semibold">Coin</th>
-            <th className="px-4 py-3 text-right font-semibold">Mined / day</th>
-            <th className="px-4 py-3 text-right font-semibold">Income / day</th>
-            <th className="px-4 py-3 text-right font-semibold">Profit / day</th>
-          </tr>
+          <tr className="border-b border-line text-muted">{header("Coin", "coin", "left")}{header("Mined / day", "mined")}{header("Income / day", "income")}{header("Profit / day", "profit")}</tr>
         </thead>
         <tbody>
-          {revenues.slice(0, 10).map((row) => {
-            const profit = dailyProfit(row.usdPerDay, powerW, settings).profit;
+          {rows.map(({ row, profit }) => {
+            const href = row.merged ? "/coins/litecoin" : `/coins/${encodeURIComponent(row.id.toLowerCase())}`;
             return (
               <tr key={row.tag} className="border-b border-line/60 last:border-0">
                 <td className="px-4 py-3">
-                  <div className="flex items-center gap-2">
-                    <CoinChip tag={row.tag} />
-                    <span className="text-xs text-muted">{row.name}</span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <CoinChip tag={row.tag} href={href} />
+                    <Link href={href} className="text-sm font-semibold text-ink hover:text-accent">
+                      {row.name}
+                    </Link>
                     {row.caution ? (
-                      <span className="rounded border border-amber/30 bg-amber/10 px-1 py-px text-xs font-bold uppercase text-amber">
+                      <span className="rounded border border-amber/30 bg-amber/10 px-1.5 py-0.5 text-sm font-bold uppercase text-amber">
                         {row.caution === "dominant" ? "Network too small" : "Low liquidity"}
                       </span>
                     ) : null}
                   </div>
                 </td>
-                <td className="px-4 py-3 text-right text-xs tabular-nums text-muted">
+                <td className="px-4 py-3 text-right text-sm tabular-nums text-muted">
                   {row.merged ? "merged" : `${formatCoins(row.coinsPerDay)} ${row.tag}`}
                 </td>
-                <td className="px-4 py-3 text-right text-xs tabular-nums text-ink">{money(row.usdPerDay)}</td>
-                <td className={`px-4 py-3 text-right text-sm font-bold tabular-nums ${profit >= 0 ? "text-accent" : "text-red-400"}`}>
+                <td className="px-4 py-3 text-right text-sm tabular-nums text-ink">{money(row.usdPerDay)}</td>
+                <td className={`px-4 py-3 text-right text-base font-bold tabular-nums ${profit >= 0 ? "text-accent" : "text-red-400"}`}>
                   {money(profit)}
                 </td>
               </tr>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight, Server } from "lucide-react";
 import HostingGlobe from "@/components/directory/HostingGlobe";
+import HostingLocations from "@/components/directory/HostingLocations";
 import { HOSTING_PROVIDER, HOSTING_SITES, LOWEST_HOSTING_RATE } from "@/lib/hosting";
 
 export default function HostingTeaser() {
@@ -23,9 +24,10 @@ export default function HostingTeaser() {
               Explore hosting comparison
               <ArrowUpRight className="h-4 w-4" />
             </Link>
+            <HostingLocations className="mt-5 max-w-2xl" />
           </div>
-          <div className="min-w-0">
-            <HostingGlobe />
+          <div className="w-full min-w-0">
+            <HostingGlobe showLegend={false} />
           </div>
         </div>
       </div>

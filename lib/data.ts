@@ -7,7 +7,6 @@ export const navLinks = [
   { label: "Vendors", href: "/vendors" },
   { label: "Hosting", href: "/hosting" },
   { label: "Rankings", href: "/rankings" },
-  { label: "Seller Portal", href: "/vendor-portal" },
 ];
 
 export const chatSuggestions = [
